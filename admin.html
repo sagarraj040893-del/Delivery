@@ -99,6 +99,7 @@
     let activeTab = "waiting_confirmation";
     let modeFilter = "all";
     let orders = [];
+    let kdsChannel = null;
 
     function playChime() {
       try {
@@ -122,7 +123,8 @@
     }
 
     function subscribeRealtime() {
-      sb.channel("chatpata-kds-orders")
+      if (kdsChannel) sb.removeChannel(kdsChannel);
+      kdsChannel = sb.channel("chatpata-kds-orders")
         .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
           if (payload.eventType === "INSERT") {
             orders.unshift(payload.new);
