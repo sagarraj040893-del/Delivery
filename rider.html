@@ -14,6 +14,7 @@
     :root {
       --primary: #FF6B00;
       --primary-soft: #FFF2E8;
+      --blue: #2563EB;
       --bg: #F3F4F6;
       --card: #FFFFFF;
       --text: #111827;
@@ -23,30 +24,166 @@
       --green-soft: #ECFDF5;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #E5E7EB; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
-    .shell { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; padding-bottom: 32px; }
-    header { background: var(--card); padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
-    .pill { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); }
-    .card { background: var(--card); margin: 12px 14px 0; border-radius: 16px; padding: 14px; border: 1px solid var(--border); }
-    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .tag { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); text-transform: uppercase; }
-    .meta { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .chk-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13px; cursor: pointer; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #E5E7EB;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .shell {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg);
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+    header {
+      background: var(--card);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .card {
+      background: var(--card);
+      margin: 12px 14px 0;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+      cursor: pointer;
+    }
     .chk-row:last-child { border-bottom: none; }
     .chk-row input { width: 18px; height: 18px; accent-color: var(--green); }
-    .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .btn-sm { text-decoration: none; text-align: center; padding: 9px 6px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
-    .btn { width: 100%; border: none; border-radius: 12px; padding: 12px; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-sm {
+      text-decoration: none;
+      text-align: center;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+    }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
     .btn-green { background: var(--green); color: #fff; }
     .btn-dark { background: #111827; color: #fff; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    #rider-map { height: 190px; border-radius: 12px; margin-top: 10px; border: 1px solid var(--border); display: none; }
-    .drawer { background: #F9FAFB; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
-    .input { width: 100%; height: 42px; border-radius: 10px; border: 1.5px solid var(--border); padding: 0 12px; font-size: 14px; font-weight: 700; margin-top: 6px; background: #fff; }
-    .return-box { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-weight: 800; font-size: 14px; }
-    .qr-box { text-align: center; padding: 12px; border: 1px dashed var(--border); border-radius: 12px; margin-top: 8px; background: #fff; }
-    .empty { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 13.5px; }
+    #rider-map {
+      height: 200px;
+      border-radius: 12px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .drawer {
+      background: #F9FAFB;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .input {
+      width: 100%;
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 6px;
+      background: #fff;
+    }
+    .return-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .qr-box {
+      text-align: center;
+      padding: 12px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      margin-top: 8px;
+      background: #fff;
+    }
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
   </style>
 </head>
 <body>
@@ -73,6 +210,7 @@
     let watchId = null;
     let mapInstance = null;
     let riderMarker = null;
+    let customerMarker = null;
     let cashInputs = {};
 
     function chime() {
@@ -95,6 +233,9 @@
         .order("created_at", { ascending: false });
       orders = data || [];
       render();
+
+      const activeDelivery = orders.find(o => o.status === "out_for_delivery");
+      if (activeDelivery) startGPSTracking(activeDelivery.id);
 
       sb.channel("rider-orders")
         .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
@@ -146,7 +287,8 @@
       watchId = navigator.geolocation.watchPosition(async (pos) => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
-        updateMap(lat, lng);
+        const activeOrder = orders.find(x => x.id === orderId);
+        updateMap(lat, lng, activeOrder?.customer_lat, activeOrder?.customer_lng);
         await sb.from("orders").update({
           rider_lat: lat,
           rider_lng: lng,
@@ -157,7 +299,7 @@
       }, { enableHighAccuracy: true, maximumAge: 5000 });
     }
 
-    function updateMap(lat, lng) {
+    function updateMap(lat, lng, custLat, custLng) {
       const el = document.getElementById("rider-map");
       if (!el) return;
       el.style.display = "block";
@@ -165,9 +307,25 @@
         mapInstance = L.map("rider-map").setView([lat, lng], 14);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
       }
-      if (!riderMarker) riderMarker = L.marker([lat, lng]).addTo(mapInstance).bindPopup("You");
+      if (!riderMarker) riderMarker = L.marker([lat, lng]).addTo(mapInstance).bindPopup("You (Rider)");
       else riderMarker.setLatLng([lat, lng]);
-      mapInstance.panTo([lat, lng]);
+
+      if (custLat && custLng) {
+        if (!customerMarker) {
+          customerMarker = L.circleMarker([custLat, custLng], {
+            radius: 9,
+            color: "#fff",
+            weight: 2,
+            fillColor: "#2563EB",
+            fillOpacity: 1
+          }).addTo(mapInstance).bindPopup("Customer Location");
+        } else {
+          customerMarker.setLatLng([custLat, custLng]);
+        }
+        mapInstance.fitBounds([[lat, lng], [custLat, custLng]], { padding: [30, 30] });
+      } else {
+        mapInstance.panTo([lat, lng]);
+      }
     }
 
     async function setPaymentMethod(id, method) {
@@ -213,6 +371,10 @@
         const changeReturn = Math.max(collected - Number(o.total || 0), 0);
         const waCust = `https://wa.me/91${(o.customer_phone || "").replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(`Hi ${o.customer_name}, your Chatpata Sachin order #${o.order_no} is on the way.`)}`;
         const waMgr = `https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(`Rider assistance needed for order #${o.order_no}`)}`;
+        const mapsDest = (o.customer_lat && o.customer_lng)
+          ? `${o.customer_lat},${o.customer_lng}`
+          : encodeURIComponent(o.address_text || "Sachin, Surat");
+        const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapsDest}&travelmode=two_wheeler`;
 
         return `
           <article class="card">
@@ -231,6 +393,10 @@
               <a class="btn-sm" href="${waCust}" target="_blank">💬 WhatsApp</a>
               <a class="btn-sm" href="${waMgr}" target="_blank">🧑‍🍳 Manager</a>
             </div>
+
+            <a class="btn btn-blue" href="${navUrl}" target="_blank">
+              🧭 Navigate to Customer (Google Maps)
+            </a>
 
             <div style="margin-top:12px;">
               <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">Pickup & Packing Checklist</div>
