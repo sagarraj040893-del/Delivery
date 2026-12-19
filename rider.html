@@ -211,6 +211,7 @@
     let mapInstance = null;
     let riderMarker = null;
     let customerMarker = null;
+    let hasFitRoute = false;
     let cashInputs = {};
 
     function chime() {
@@ -275,6 +276,7 @@
       const o = orders.find(x => x.id === id);
       if (!o) return;
       o.status = "out_for_delivery";
+      hasFitRoute = false;
       await sb.from("orders").update({ status: "out_for_delivery" }).eq("id", id);
       startGPSTracking(id);
       render();
@@ -305,7 +307,11 @@
       el.style.display = "block";
       if (!mapInstance) {
         mapInstance = L.map("rider-map").setView([lat, lng], 14);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          subdomains: "abcd",
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap &copy; CARTO"
+        }).addTo(mapInstance);
       }
       if (!riderMarker) riderMarker = L.marker([lat, lng]).addTo(mapInstance).bindPopup("You (Rider)");
       else riderMarker.setLatLng([lat, lng]);
@@ -322,9 +328,13 @@
         } else {
           customerMarker.setLatLng([custLat, custLng]);
         }
-        mapInstance.fitBounds([[lat, lng], [custLat, custLng]], { padding: [30, 30] });
-      } else {
+        if (!hasFitRoute) {
+          mapInstance.fitBounds([[lat, lng], [custLat, custLng]], { padding: [30, 30] });
+          hasFitRoute = true;
+        }
+      } else if (!hasFitRoute) {
         mapInstance.panTo([lat, lng]);
+        hasFitRoute = true;
       }
     }
 
@@ -399,18 +409,18 @@
             </a>
 
             <div style="margin-top:12px;">
-              <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">Pickup & Packing Checklist</div>
+              <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">Pickup &amp; Packing Checklist</div>
               <label class="chk-row"><input type="checkbox" ${chk.items_verified ? "checked" : ""} onchange="toggleCheck('${o.id}','items_verified')"/> All dishes verified</label>
               <label class="chk-row"><input type="checkbox" ${chk.ketchup ? "checked" : ""} onchange="toggleCheck('${o.id}','ketchup')"/> Ketchup pouches packed</label>
               <label class="chk-row"><input type="checkbox" ${chk.dips ? "checked" : ""} onchange="toggleCheck('${o.id}','dips')"/> Dips / sauces packed</label>
-              <label class="chk-row"><input type="checkbox" ${chk.tissues ? "checked" : ""} onchange="toggleCheck('${o.id}','tissues')"/> Tissues & cutlery packed</label>
+              <label class="chk-row"><input type="checkbox" ${chk.tissues ? "checked" : ""} onchange="toggleCheck('${o.id}','tissues')"/> Tissues &amp; cutlery packed</label>
             </div>
 
             ${!o.rider_reached_store ? `
               <button class="btn btn-dark" onclick="confirmReachedStore('${o.id}')">1. Confirm Reached Restaurant</button>
             ` : `
               <button class="btn btn-primary" ${!allChecked || o.status === "out_for_delivery" ? "disabled" : ""} onclick="startDelivery('${o.id}')">
-                ${o.status === "out_for_delivery" ? "🛵 Out for Delivery (GPS Active)" : "2. Picked & Out for Delivery"}
+                ${o.status === "out_for_delivery" ? "🛵 Out for Delivery (GPS Active)" : "2. Picked &amp; Out for Delivery"}
               </button>
             `}
 
@@ -436,7 +446,7 @@
                   <span>₹${changeReturn.toFixed(0)}</span>
                 </div>
               `}
-              <button class="btn btn-green" onclick="completeAndReturn('${o.id}')">Delivered & Return to Restaurant</button>
+              <button class="btn btn-green" onclick="completeAndReturn('${o.id}')">Delivered &amp; Return to Restaurant</button>
             </div>
           </article>
         `;
