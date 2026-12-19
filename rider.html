@@ -65,12 +65,14 @@
     .stat-box span { font-size: 11px; color: var(--muted); font-weight: 700; }
     .stat-box strong { display: block; font-size: 19px; font-weight: 800; margin-top: 2px; }
     .empty { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 36px 18px; text-align: center; color: var(--muted); font-size: 13px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 9px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 90; }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="phone">
     <header class="topbar">
-      <button class="icon-btn" onclick="recenterRoute(true)" title="Re-center Map">⌖</button>
+      <button class="icon-btn" type="button" onclick="recenterRoute(true)" title="Re-center Map">⌖</button>
       <div class="title-wrap">
         <h1>Chatpata Rider</h1>
         <p id="active-kot-sub">Sachin Delivery Partner</p>
@@ -79,16 +81,16 @@
     </header>
 
     <div class="seg">
-      <button id="tab-active" class="active" onclick="setView('active')">Active Dispatch</button>
-      <button id="tab-history" onclick="setView('history')">History (<span id="hist-count">0</span>)</button>
+      <button id="tab-active" class="active" type="button" onclick="setView('active')">Active Dispatch</button>
+      <button id="tab-history" type="button" onclick="setView('history')">History (<span id="hist-count">0</span>)</button>
     </div>
 
     <section id="view-active">
       <div class="map-stage" id="map-stage">
         <div id="rider-map"></div>
         <div class="map-controls">
-          <button class="map-pill" onclick="recenterRoute(true)">Route View</button>
-          <button class="map-pill" onclick="toggleDetails()">Details</button>
+          <button class="map-pill" type="button" onclick="recenterRoute(true)">Route View</button>
+          <button class="map-pill" type="button" onclick="toggleDetails()">Details</button>
         </div>
       </div>
       <div class="stack" id="active-stack"></div>
@@ -96,6 +98,7 @@
 
     <section id="view-history" class="hist-wrap" style="display:none;"></section>
   </div>
+  <div class="toast" id="toast"></div>
 
   <script>
     const SUPABASE_URL = "https://jbuinfomwswtenahjgpu.supabase.co";
@@ -131,6 +134,17 @@
       html: `<div style="width:44px;height:44px;border-radius:50%;background:#FFA800;border:3px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,0.28);display:grid;place-items:center;font-size:20px;">🛵</div>`
     });
 
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
     function loadCachedHistory() {
       try { return JSON.parse(localStorage.getItem(HISTORY_CACHE_KEY) || "[]"); } catch (_) { return []; }
     }
@@ -140,7 +154,9 @@
 
     function chime() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         osc.frequency.value = 880;
         osc.connect(ctx.destination);
@@ -173,12 +189,13 @@
 
     function applyTiles(idx) {
       if (!map) return;
-      if (tileLayer) map.removeLayer(tileLayer);
+      if (tileLayer) { map.removeLayer(tileLayer); tileLayer = null; }
       const p = TILE_PROVIDERS[idx];
-      if (!p) return; // Clean vector canvas grid stays visible if external tiles fail
+      if (!p) return;
       tileErrors = 0;
       tileLayer = L.tileLayer(p.url, p.opts).addTo(map);
-      tileLayer.on("tileerror", () => {
+      tileLayer.on("tileerror", (e) => {
+        if (e && e.tile) e.tile.style.opacity = "0";
         tileErrors += 1;
         if (tileErrors >= 4) {
           tileIdx += 1;
@@ -196,13 +213,13 @@
 
     function drawRoute(order, forceFit = false) {
       if (!map || !order) return;
-      const riderPt = latestRiderCoords || ((order.rider_lat && order.rider_lng) ? [order.rider_lat, order.rider_lng] : STORE_COORDS);
+      const riderPt = latestRiderCoords || ((order.rider_lat && order.rider_lng) ? [Number(order.rider_lat), Number(order.rider_lng)] : STORE_COORDS);
       if (!riderMarker) riderMarker = L.marker(riderPt, { icon: bikerIcon }).addTo(map).bindPopup("Rider");
       else riderMarker.setLatLng(riderPt);
 
       const points = [STORE_COORDS, riderPt];
       if (order.customer_lat && order.customer_lng) {
-        const custPt = [order.customer_lat, order.customer_lng];
+        const custPt = [Number(order.customer_lat), Number(order.customer_lng)];
         if (!customerMarker) customerMarker = L.circleMarker(custPt, { radius: 9, color: "#fff", weight: 2.5, fillColor: "#FFA800", fillOpacity: 1 }).addTo(map).bindPopup("Customer");
         else customerMarker.setLatLng(custPt);
         points.push(custPt);
@@ -250,16 +267,18 @@
         const now = Date.now();
         if (now - lastDbPush >= 4000) {
           lastDbPush = now;
-          await sb.from("orders").update({ rider_lat: lat, rider_lng: lng, rider_updated_at: new Date().toISOString() }).eq("id", orderId);
+          const { error } = await sb.from("orders").update({ rider_lat: lat, rider_lng: lng, rider_updated_at: new Date().toISOString() }).eq("id", orderId);
+          if (error) showToast("GPS sync issue");
         }
       }, () => { document.getElementById("gps-pill").textContent = "GPS Denied"; }, { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 });
     }
 
     async function load() {
-      const [{ data: active }, { data: completed }] = await Promise.all([
+      const [{ data: active, error: e1 }, { data: completed, error: e2 }] = await Promise.all([
         sb.from("orders").select("*").eq("order_mode", "delivery").in("status", ["ready_to_collect", "out_for_delivery"]).order("created_at", { ascending: false }),
         sb.from("orders").select("*").eq("order_mode", "delivery").eq("status", "completed").order("created_at", { ascending: false }).limit(25)
       ]);
+      if (e1 || e2) showToast("Using cached data");
       activeOrders = active || [];
       if (completed && completed.length) { historyOrders = completed; saveCachedHistory(historyOrders); }
       document.getElementById("hist-count").textContent = historyOrders.length;
@@ -269,7 +288,7 @@
       syncRiderTracking();
 
       if (rtChannel) sb.removeChannel(rtChannel);
-      rtChannel = sb.channel("rider-dispatch-v4")
+      rtChannel = sb.channel("rider-dispatch-final")
         .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
           const row = payload.new;
           if (!row || row.order_mode !== "delivery") return;
@@ -295,7 +314,8 @@
     async function confirmStore(id) {
       const o = activeOrders.find(x => x.id === id); if (!o) return;
       o.rider_reached_store = true;
-      await sb.from("orders").update({ rider_reached_store: true }).eq("id", id);
+      const { error } = await sb.from("orders").update({ rider_reached_store: true }).eq("id", id);
+      if (error) return showToast(error.message);
       renderActive(true);
     }
 
@@ -303,7 +323,8 @@
       const o = activeOrders.find(x => x.id === id); if (!o) return;
       const chk = { ...(o.packing_checklist || {}), [key]: !(o.packing_checklist || {})[key] };
       o.packing_checklist = chk;
-      await sb.from("orders").update({ packing_checklist: chk }).eq("id", id);
+      const { error } = await sb.from("orders").update({ packing_checklist: chk }).eq("id", id);
+      if (error) return showToast(error.message);
       renderActive(true);
     }
 
@@ -311,7 +332,8 @@
       const o = activeOrders.find(x => x.id === id); if (!o) return;
       o.status = "out_for_delivery";
       hasInitialFit = false;
-      await sb.from("orders").update({ status: "out_for_delivery" }).eq("id", id);
+      const { error } = await sb.from("orders").update({ status: "out_for_delivery" }).eq("id", id);
+      if (error) return showToast(error.message);
       startGPS(id);
       renderActive(true);
     }
@@ -319,8 +341,17 @@
     async function setPayMode(id, m) {
       const o = activeOrders.find(x => x.id === id); if (!o) return;
       o.payment_method = m;
-      await sb.from("orders").update({ payment_method: m }).eq("id", id);
+      const { error } = await sb.from("orders").update({ payment_method: m }).eq("id", id);
+      if (error) return showToast(error.message);
       renderActive(true);
+    }
+
+    function onCashInput(id, total, val) {
+      cashInputs[id] = val;
+      const collected = Number(val || 0) || 0;
+      const changeReturn = Math.max(collected - total, 0);
+      const out = document.getElementById("change-out-" + id);
+      if (out) out.textContent = "₹" + changeReturn.toFixed(0);
     }
 
     async function completeRun(id) {
@@ -329,10 +360,11 @@
       const collected = Number(cashInputs[id] ?? (o.payment_method === "cash" ? total : 0)) || 0;
       const changeReturned = Math.max(collected - total, 0);
 
-      await sb.from("orders").update({
+      const { error } = await sb.from("orders").update({
         status: "completed", rider_reached_customer: true, payment_confirmed: true,
         cash_collected: collected, change_returned: changeReturned, returned_to_restaurant: true
       }).eq("id", id);
+      if (error) return showToast(error.message);
 
       activeOrders = activeOrders.filter(x => x.id !== id);
       historyOrders.unshift({ ...o, status: "completed", cash_collected: collected, change_returned: changeReturned });
@@ -340,6 +372,7 @@
       document.getElementById("hist-count").textContent = historyOrders.length;
       syncRiderTracking();
       renderActive(true);
+      showToast("Delivered & returned");
     }
 
     function renderActive(forceFit = false) {
@@ -358,15 +391,17 @@
       if (lastRenderedOrderId !== o.id) { hasInitialFit = false; latestRiderCoords = null; lastRenderedOrderId = o.id; }
       stage.style.display = "block";
       stack.style.marginTop = "-22px";
-      document.getElementById("active-kot-sub").textContent = `KOT #${o.order_no} • ${o.status.replaceAll("_", " ")}`;
-      setTimeout(() => { map.invalidateSize(); drawRoute(o, forceFit); }, 100);
+      document.getElementById("active-kot-sub").textContent = `KOT #${esc(o.order_no)} • ${esc(String(o.status || "").replaceAll("_", " "))}`;
+      setTimeout(() => { if (map) { map.invalidateSize(); drawRoute(o, forceFit); } }, 100);
 
       const chk = o.packing_checklist || {};
       const allChecked = !!(chk.items_verified && chk.ketchup && chk.dips && chk.tissues);
       const total = Number(o.total || 0);
-      const collected = Number(cashInputs[o.id] ?? (o.payment_method === "cash" ? "" : total)) || 0;
+      const rawCash = cashInputs[o.id] ?? "";
+      const collected = Number(rawCash || (o.payment_method === "cash" ? 0 : total)) || 0;
       const changeReturn = Math.max(collected - total, 0);
-      const waCust = `https://wa.me/91${(o.customer_phone || "").replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(`Hi ${o.customer_name}, your Chatpata Sachin order #${o.order_no} is on the way.`)}`;
+      const phoneClean = String(o.customer_phone || "").replace(/\D/g, "").slice(-10);
+      const waCust = `https://wa.me/91${phoneClean}?text=${encodeURIComponent(`Hi ${o.customer_name || ""}, your Chatpata Sachin order #${o.order_no} is on the way.`)}`;
       const waMgr = `https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(`Rider update for order #${o.order_no}`)}`;
       const dest = (o.customer_lat && o.customer_lng) ? `${o.customer_lat},${o.customer_lng}` : encodeURIComponent(o.address_text || "Sachin, Surat");
       const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=two_wheeler`;
@@ -376,20 +411,20 @@
           <div class="driver-row">
             <div style="display:flex;align-items:center;gap:10px;">
               <div class="biker-badge">🛵</div>
-              <div><div style="font-size:11px;color:var(--muted);font-weight:700;">Customer • KOT #${o.order_no}</div><div style="font-size:15px;font-weight:800;">${o.customer_name}</div></div>
+              <div><div style="font-size:11px;color:var(--muted);font-weight:700;">Customer • KOT #${esc(o.order_no)}</div><div style="font-size:15px;font-weight:800;">${esc(o.customer_name)}</div></div>
             </div>
-            <a class="call-circle" href="tel:${o.customer_phone}">📞</a>
+            <a class="call-circle" href="tel:${esc(phoneClean)}">📞</a>
           </div>
           <div class="action-grid">
-            <a class="mini-btn" href="${waCust}" target="_blank">💬 WhatsApp</a>
-            <a class="mini-btn" href="${waMgr}" target="_blank">🧑‍🍳 Manager</a>
-            <button class="mini-btn" onclick="toggleDetails()">${showDetails ? "Hide Items" : "Show Items"}</button>
+            <a class="mini-btn" href="${waCust}" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <a class="mini-btn" href="${waMgr}" target="_blank" rel="noopener">🧑‍🍳 Manager</a>
+            <button class="mini-btn" type="button" onclick="toggleDetails()">${showDetails ? "Hide Items" : "Show Items"}</button>
           </div>
         </div>
         <div class="float-card">
-          <div class="info-line"><div class="dot-ico">₹</div><div><strong style="font-size:12px;">Payment &amp; Total</strong><div style="color:var(--muted);">₹${total.toFixed(0)} • ${(o.payment_method || "cash").toUpperCase()}</div></div></div>
-          <div class="info-line"><div class="dot-ico">📍</div><div><strong style="font-size:12px;">Delivery Address</strong><div style="color:var(--muted);">${o.address_text || "Sachin, Surat"}</div></div></div>
-          <a class="cta-amber" style="margin-top:10px;" href="${navUrl}" target="_blank">Navigate Route (Google Maps)</a>
+          <div class="info-line"><div class="dot-ico">₹</div><div><strong style="font-size:12px;">Payment &amp; Total</strong><div style="color:var(--muted);">₹${total.toFixed(0)} • ${esc((o.payment_method || "cash").toUpperCase())}</div></div></div>
+          <div class="info-line"><div class="dot-ico">📍</div><div><strong style="font-size:12px;">Delivery Address</strong><div style="color:var(--muted);">${esc(o.address_text || "Sachin, Surat")}</div></div></div>
+          <a class="cta-amber" style="margin-top:10px;" href="${navUrl}" target="_blank" rel="noopener">Navigate Route (Google Maps)</a>
         </div>
         <div class="float-card">
           <div class="timeline">
@@ -398,28 +433,28 @@
             <div class="t-row"><span class="t-badge">3</span><span>Delivered &amp; Returned</span></div>
           </div>
           <div style="margin-top:12px;">
-            <label class="chk"><input type="checkbox" ${chk.items_verified ? "checked" : ""} onchange="toggleCheck('${o.id}','items_verified')"/> Dishes verified</label>
-            <label class="chk"><input type="checkbox" ${chk.ketchup ? "checked" : ""} onchange="toggleCheck('${o.id}','ketchup')"/> Ketchup pouches packed</label>
-            <label class="chk"><input type="checkbox" ${chk.dips ? "checked" : ""} onchange="toggleCheck('${o.id}','dips')"/> Dips / sauces packed</label>
-            <label class="chk"><input type="checkbox" ${chk.tissues ? "checked" : ""} onchange="toggleCheck('${o.id}','tissues')"/> Tissues &amp; cutlery packed</label>
+            <label class="chk"><input type="checkbox" ${chk.items_verified ? "checked" : ""} onchange="toggleCheck('${esc(o.id)}','items_verified')"/> Dishes verified</label>
+            <label class="chk"><input type="checkbox" ${chk.ketchup ? "checked" : ""} onchange="toggleCheck('${esc(o.id)}','ketchup')"/> Ketchup pouches packed</label>
+            <label class="chk"><input type="checkbox" ${chk.dips ? "checked" : ""} onchange="toggleCheck('${esc(o.id)}','dips')"/> Dips / sauces packed</label>
+            <label class="chk"><input type="checkbox" ${chk.tissues ? "checked" : ""} onchange="toggleCheck('${esc(o.id)}','tissues')"/> Tissues &amp; cutlery packed</label>
           </div>
           ${!o.rider_reached_store
-            ? `<button class="cta-amber cta-dark" style="margin-top:10px;" onclick="confirmStore('${o.id}')">1. Confirm Reached Restaurant</button>`
-            : `<button class="cta-amber" style="margin-top:10px;" ${!allChecked || o.status === "out_for_delivery" ? "disabled" : ""} onclick="startDelivery('${o.id}')">${o.status === "out_for_delivery" ? "Out for Delivery (GPS Active)" : "2. Picked & Out for Delivery"}</button>`}
+            ? `<button class="cta-amber cta-dark" type="button" style="margin-top:10px;" onclick="confirmStore('${esc(o.id)}')">1. Confirm Reached Restaurant</button>`
+            : `<button class="cta-amber" type="button" style="margin-top:10px;" ${!allChecked || o.status === "out_for_delivery" ? "disabled" : ""} onclick="startDelivery('${esc(o.id)}')">${o.status === "out_for_delivery" ? "Out for Delivery (GPS Active)" : "2. Picked & Out for Delivery"}</button>`}
         </div>
         ${showDetails ? `
           <div class="float-card">
             <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">Order Details</div>
-            ${(o.items || []).map(i => `<div class="item-strip"><div class="qty-tab">${i.qty}</div><div class="item-body"><div><strong>${i.name}</strong><div style="font-size:11px;color:var(--muted);">${i.variant}</div></div><strong>₹${Number(i.price || 0) * Number(i.qty || 1)}</strong></div></div>`).join("")}
+            ${(o.items || []).map(i => `<div class="item-strip"><div class="qty-tab">${Number(i.qty || 1)}</div><div class="item-body"><div><strong>${esc(i.name)}</strong><div style="font-size:11px;color:var(--muted);">${esc(i.variant || "")}</div></div><strong>₹${(Number(i.price || 0) * Number(i.qty || 1)).toFixed(0)}</strong></div></div>`).join("")}
             <div class="drawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <strong style="font-size:12.5px;">Handover (₹${total.toFixed(0)})</strong>
-                <div style="display:flex;gap:6px;"><button class="mini-btn" onclick="setPayMode('${o.id}','cash')">Cash</button><button class="mini-btn" onclick="setPayMode('${o.id}','upi_qr')">UPI QR</button></div>
+                <div style="display:flex;gap:6px;"><button class="mini-btn" type="button" onclick="setPayMode('${esc(o.id)}','cash')">Cash</button><button class="mini-btn" type="button" onclick="setPayMode('${esc(o.id)}','upi_qr')">UPI QR</button></div>
               </div>
               ${o.payment_method === "upi_qr"
-                ? `<div style="text-align:center;padding:12px;background:#fff;border-radius:12px;margin-top:8px;border:1px dashed var(--line);font-size:12px;font-weight:700;">${UPI_ID} • ₹${total.toFixed(0)}</div>`
-                : `<input class="inp" type="number" inputmode="numeric" placeholder="Cash collected (₹)" value="${cashInputs[o.id] ?? ""}" oninput="cashInputs['${o.id}']=this.value; renderActive(false);" /><div class="change-bar"><span>Change to Return</span><span>₹${changeReturn.toFixed(0)}</span></div>`}
-              <button class="cta-amber cta-green" style="margin-top:10px;" onclick="completeRun('${o.id}')">Delivered &amp; Return to Restaurant</button>
+                ? `<div style="text-align:center;padding:12px;background:#fff;border-radius:12px;margin-top:8px;border:1px dashed var(--line);font-size:12px;font-weight:700;">${esc(UPI_ID)} • ₹${total.toFixed(0)}</div>`
+                : `<input class="inp" type="number" inputmode="numeric" placeholder="Cash collected (₹)" value="${esc(rawCash)}" oninput="onCashInput('${esc(o.id)}', ${total}, this.value)" /><div class="change-bar"><span>Change to Return</span><span id="change-out-${esc(o.id)}">₹${changeReturn.toFixed(0)}</span></div>`}
+              <button class="cta-amber cta-green" type="button" style="margin-top:10px;" onclick="completeRun('${esc(o.id)}')">Delivered &amp; Return to Restaurant</button>
             </div>
           </div>` : ""}`;
     }
@@ -434,7 +469,7 @@
           <div class="stat-box"><span>Change Returned</span><strong>₹${totalChange.toFixed(0)}</strong></div>
         </div>
         ${!historyOrders.length ? `<div class="empty">Completed deliveries will appear here.</div>`
-          : historyOrders.map(o => `<div class="float-card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>#${o.order_no} • ${o.customer_name}</strong><span class="gps-chip">Delivered</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px;">${o.address_text || "Sachin, Surat"}</div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-top:8px;"><span>Order: ₹${Number(o.total || 0).toFixed(0)}</span><span>Cash: ₹${Number(o.cash_collected || 0).toFixed(0)}</span></div></div>`).join("")}`;
+          : historyOrders.map(o => `<div class="float-card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>#${esc(o.order_no)} • ${esc(o.customer_name)}</strong><span class="gps-chip">Delivered</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(o.address_text || "Sachin, Surat")}</div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-top:8px;"><span>Order: ₹${Number(o.total || 0).toFixed(0)}</span><span>Cash: ₹${Number(o.cash_collected || 0).toFixed(0)}</span></div></div>`).join("")}`;
     }
 
     document.addEventListener("visibilitychange", () => {
