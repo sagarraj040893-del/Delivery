@@ -62,21 +62,18 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "YOUR_SUPABASE_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SUPABASE_URL = "https://jbuinfomwswtenahjgpu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Qil6YTyeIVHLqUfWTNSbPw_dsbnpimv";
     const MANAGER_WHATSAPP = "918866222897"; // Verify full 10-digit number
-    const STORE_COORDS = [21.0865, 72.8825];
     const UPI_ID = "chatpatasachin@upi"; // Replace with your merchant UPI ID
 
-    const sb = (!SUPABASE_URL.startsWith("YOUR_"))
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let orders = [];
     let watchId = null;
     let mapInstance = null;
     let riderMarker = null;
-    let cashInputs = {}; // orderId -> string
+    let cashInputs = {};
 
     function chime() {
       try {
@@ -90,32 +87,6 @@
     }
 
     async function load() {
-      if (!sb) {
-        orders = [{
-          id: "demo-r1",
-          order_no: "CHP-2041",
-          order_mode: "delivery",
-          customer_name: "Rohan Patel",
-          customer_phone: "9825000001",
-          address_text: "Near Sachin GIDC Gate 2, Surat",
-          customer_lat: 21.091,
-          customer_lng: 72.888,
-          items: [
-            { name: "Best Value Meal", variant: "Cheese", qty: 1, price: 129 },
-            { name: "Cold Coco", variant: "With Ice Cream", qty: 1, price: 89 }
-          ],
-          packing_checklist: { ketchup: false, dips: false, tissues: false, items_verified: false },
-          total: 218,
-          payment_method: "cash",
-          rider_reached_store: false,
-          rider_reached_customer: false,
-          returned_to_restaurant: false,
-          status: "ready_to_collect"
-        }];
-        render();
-        return;
-      }
-
       const { data } = await sb
         .from("orders")
         .select("*")
@@ -146,7 +117,7 @@
       const o = orders.find(x => x.id === id);
       if (!o) return;
       o.rider_reached_store = true;
-      if (sb) await sb.from("orders").update({ rider_reached_store: true }).eq("id", id);
+      await sb.from("orders").update({ rider_reached_store: true }).eq("id", id);
       render();
     }
 
@@ -155,7 +126,7 @@
       if (!o) return;
       const chk = { ...(o.packing_checklist || {}), [key]: !(o.packing_checklist || {})[key] };
       o.packing_checklist = chk;
-      if (sb) await sb.from("orders").update({ packing_checklist: chk }).eq("id", id);
+      await sb.from("orders").update({ packing_checklist: chk }).eq("id", id);
       render();
     }
 
@@ -163,7 +134,7 @@
       const o = orders.find(x => x.id === id);
       if (!o) return;
       o.status = "out_for_delivery";
-      if (sb) await sb.from("orders").update({ status: "out_for_delivery" }).eq("id", id);
+      await sb.from("orders").update({ status: "out_for_delivery" }).eq("id", id);
       startGPSTracking(id);
       render();
     }
@@ -176,13 +147,11 @@
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
         updateMap(lat, lng);
-        if (sb) {
-          await sb.from("orders").update({
-            rider_lat: lat,
-            rider_lng: lng,
-            rider_updated_at: new Date().toISOString()
-          }).eq("id", orderId);
-        }
+        await sb.from("orders").update({
+          rider_lat: lat,
+          rider_lng: lng,
+          rider_updated_at: new Date().toISOString()
+        }).eq("id", orderId);
       }, () => {
         document.getElementById("gps-pill").textContent = "GPS Denied";
       }, { enableHighAccuracy: true, maximumAge: 5000 });
@@ -205,7 +174,7 @@
       const o = orders.find(x => x.id === id);
       if (!o) return;
       o.payment_method = method;
-      if (sb) await sb.from("orders").update({ payment_method: method }).eq("id", id);
+      await sb.from("orders").update({ payment_method: method }).eq("id", id);
       render();
     }
 
@@ -220,7 +189,7 @@
         cash_collected: cashCollected,
         returned_to_restaurant: true
       };
-      if (sb) await sb.from("orders").update(patch).eq("id", id);
+      await sb.from("orders").update(patch).eq("id", id);
       if (watchId !== null) {
         navigator.geolocation.clearWatch(watchId);
         watchId = null;
