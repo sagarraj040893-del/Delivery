@@ -68,8 +68,8 @@
     <div class="brand">
       <div class="brand-dot">CS</div>
       <div>
-        <h1>Chatpata Sachin — Orders & KDS</h1>
-        <p>Live Kitchen Board • Delivery, Takeaway & Dine-In</p>
+        <h1>Chatpata Sachin — Orders &amp; KDS</h1>
+        <p>Live Kitchen Board • Delivery, Takeaway &amp; Dine-In</p>
       </div>
     </div>
     <div class="controls">
@@ -204,13 +204,13 @@
         let actionButtons = "";
         if (o.status === "waiting_confirmation") {
           actionButtons = `
-            <button class="btn btn-primary" onclick="setOrderStatus('${o.id}', 'preparing')">Accept & Prepare</button>
+            <button class="btn btn-primary" onclick="setOrderStatus('${o.id}', 'preparing')">Accept &amp; Prepare</button>
             <button class="btn btn-ghost" onclick="setOrderStatus('${o.id}', 'cancelled')">Reject</button>
           `;
         } else if (o.status === "preparing") {
           actionButtons = `
             <button class="btn btn-green" onclick="setOrderStatus('${o.id}', 'ready_to_collect')">
-              ${allReady ? "Confirm Order Ready & Alert" : "Mark Whole Order Ready"}
+              ${allReady ? "Confirm Order Ready &amp; Alert" : "Mark Whole Order Ready"}
             </button>
           `;
         } else if (o.status === "ready_to_collect") {
@@ -219,7 +219,7 @@
             : `<button class="btn btn-green" onclick="setOrderStatus('${o.id}', 'completed')">Handed Over / Complete</button>`;
         } else if (o.status === "out_for_delivery") {
           actionButtons = `
-            <button class="btn btn-dark" onclick="setOrderStatus('${o.id}', 'completed')">Mark Delivered & Done</button>
+            <button class="btn btn-dark" onclick="setOrderStatus('${o.id}', 'completed')">Mark Delivered &amp; Done</button>
           `;
         }
 
