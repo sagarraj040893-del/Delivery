@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FF6B00" />
+  <title>Chatpata Sachin — Order Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #FF6B00;
+      --primary-soft: #FFF2E8;
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --text: #1A1A1A;
+      --muted: #6B7280;
+      --border: #EAECEF;
+      --green: #16A34A;
+      --green-soft: #ECFDF5;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #E5E7EB; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app-shell { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; position: relative; display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(0,0,0,0.12); overflow-x: hidden; }
+    .screen { display: none; flex: 1; flex-direction: column; padding-bottom: 84px; }
+    .screen.active { display: flex; }
+
+    .home-header { background: var(--surface); padding: 14px 16px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 20; }
+    .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .veg-badge { background: var(--green-soft); color: var(--green); border: 1px solid #BBF7D0; font-size: 10px; font-weight: 800; padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+    .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 10px; }
+    .mode-btn { border: none; background: transparent; padding: 7px 6px; border-radius: 9px; font-size: 12px; font-weight: 800; color: var(--muted); cursor: pointer; }
+    .mode-btn.active { background: var(--primary); color: #fff; }
+    .search-row { display: flex; gap: 8px; }
+    .search-box { flex: 1; display: flex; align-items: center; background: var(--bg); border-radius: 12px; padding: 0 12px; height: 42px; gap: 8px; border: 1px solid var(--border); }
+    .search-box input { border: none; background: transparent; width: 100%; font-family: inherit; font-size: 13.5px; outline: none; }
+    .filter-btn { width: 42px; height: 42px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 17px; cursor: pointer; }
+
+    .section { padding: 14px 16px 0; }
+    .categories-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .categories-strip::-webkit-scrollbar { display: none; }
+    .cat-pill { display: flex; flex-direction: column; align-items: center; min-width: 66px; cursor: pointer; gap: 5px; }
+    .cat-icon { width: 52px; height: 52px; border-radius: 16px; background: var(--surface); display: grid; place-items: center; font-size: 22px; border: 1.5px solid var(--border); }
+    .cat-pill.active .cat-icon { background: var(--primary-soft); border-color: var(--primary); }
+    .cat-name { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
+    .cat-pill.active .cat-name { color: var(--primary); }
+
+    .menu-list { display: flex; flex-direction: column; gap: 10px; }
+    .menu-card { background: var(--surface); border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center; border: 1px solid var(--border); cursor: pointer; }
+    .menu-thumb { width: 64px; height: 64px; border-radius: 12px; background: var(--primary-soft); display: grid; place-items: center; font-size: 28px; flex-shrink: 0; }
+    .menu-name { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .jain-tag { font-size: 9px; background: #DCFCE7; color: #15803D; padding: 2px 5px; border-radius: 4px; font-weight: 800; }
+    .menu-desc { font-size: 11.5px; color: var(--muted); margin: 3px 0 6px; }
+    .menu-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .menu-price { font-size: 14.5px; font-weight: 800; }
+    .add-mini-btn { background: var(--primary); color: #fff; border: none; padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .sub-header { background: var(--surface); padding: 14px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .icon-circle { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--bg); font-size: 17px; cursor: pointer; display: grid; place-items: center; }
+    .card { background: var(--surface); margin: 12px 16px 0; border-radius: 16px; padding: 14px; border: 1px solid var(--border); }
+    .input-field { width: 100%; height: 42px; border-radius: 10px; border: 1.5px solid var(--border); padding: 0 12px; font-family: inherit; font-size: 13.5px; background: var(--bg); outline: none; margin-bottom: 8px; }
+    .input-field:focus { border-color: var(--primary); background: #fff; }
+    .btn-gps { width: 100%; border: 1.5px dashed var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 12.5px; padding: 9px 12px; border-radius: 10px; cursor: pointer; margin-bottom: 8px; }
+    .primary-cta { width: 100%; height: 46px; border: none; border-radius: 999px; background: var(--primary); color: #fff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .secondary-btn { width: 100%; height: 42px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+
+    .detail-hero { height: 210px; background: linear-gradient(160deg, #1F1F1F, #4A2103); display: grid; place-items: center; font-size: 84px; position: relative; }
+    .detail-body { background: var(--surface); border-top-left-radius: 22px; border-top-right-radius: 22px; margin-top: -18px; padding: 18px 16px 96px; position: relative; }
+    .variant-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .variant-pill { padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .variant-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .addon-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer; }
+    .detail-bar { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: var(--surface); border-top: 1px solid var(--border); padding: 12px 16px; display: flex; gap: 10px; align-items: center; z-index: 40; }
+    .qty-stepper { display: flex; align-items: center; gap: 8px; background: var(--bg); padding: 4px 8px; border-radius: 999px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: #fff; font-weight: 800; cursor: pointer; }
+
+    .status-pill { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 12px; padding: 5px 10px; border-radius: 999px; text-transform: uppercase; }
+    #live-map { height: 210px; border-radius: 14px; margin-top: 12px; border: 1px solid var(--border); }
+
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; height: 66px; background: var(--surface); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 30; }
+    .nav-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; position: relative; }
+    .nav-btn.active { color: var(--primary); }
+    .badge { position: absolute; top: -4px; right: -8px; background: var(--primary); color: #fff; font-size: 10px; font-weight: 800; min-width: 17px; height: 17px; border-radius: 999px; display: none; place-items: center; padding: 0 4px; }
+    .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HOME -->
+    <section id="screen-home" class="screen active">
+      <header class="home-header">
+        <div class="top-row">
+          <div>
+            <div style="font-size:15px;font-weight:800;">Chatpata — Sachin</div>
+            <div style="font-size:11.5px;color:var(--muted);" id="gps-status-label">Free delivery ₹300+ (up to 2 km)</div>
+          </div>
+          <span class="veg-badge">● 100% VEG</span>
+        </div>
+        <div class="mode-switch">
+          <button class="mode-btn active" data-mode="delivery" onclick="setOrderMode('delivery')">🛵 Delivery</button>
+          <button class="mode-btn" data-mode="takeaway" onclick="setOrderMode('takeaway')">🛍️ Takeaway</button>
+          <button class="mode-btn" data-mode="dine_in" onclick="setOrderMode('dine_in')">🍽️ Dine-In</button>
+        </div>
+        <div class="search-row">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="search-input" placeholder="Search combos, burgers, pizza..." />
+          </div>
+          <button class="filter-btn" id="jain-btn" title="Jain / Upvas filter">🌿</button>
+        </div>
+      </header>
+      <div class="section"><div class="categories-strip" id="categories-strip"></div></div>
+      <div class="section"><div class="menu-list" id="menu-list"></div></div>
+    </section>
+
+    <!-- DETAIL -->
+    <section id="screen-detail" class="screen" style="padding-bottom:0;">
+      <div class="detail-hero">
+        <button class="icon-circle" style="position:absolute;top:14px;left:14px;background:#fff;" onclick="closeDetail()">←</button>
+        <span id="detail-emoji">🍔</span>
+      </div>
+      <div class="detail-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 id="detail-title" style="font-size:20px;font-weight:800;"></h2>
+          <span id="detail-price" style="font-size:20px;font-weight:800;color:var(--primary);"></span>
+        </div>
+        <p id="detail-desc" style="font-size:12.5px;color:var(--muted);margin:6px 0 12px;"></p>
+        <div style="font-size:13px;font-weight:800;">Select Variant</div>
+        <div class="variant-pills" id="detail-variants"></div>
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">Extras & Add-Ons</div>
+        <div id="detail-addons"></div>
+      </div>
+      <div class="detail-bar">
+        <div class="qty-stepper">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span id="detail-qty" style="font-weight:800;min-width:16px;text-align:center;">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+        <button class="primary-cta" style="flex:1;" onclick="addToCart()">Add to Cart • <span id="detail-total">₹0</span></button>
+      </div>
+    </section>
+
+    <!-- CART -->
+    <section id="screen-cart" class="screen">
+      <div class="sub-header">
+        <button class="icon-circle" onclick="switchScreen('home')">←</button>
+        <h2 style="font-size:16px;font-weight:800;">My Cart (<span id="cart-mode-label">Delivery</span>)</h2>
+      </div>
+      <div id="cart-body"></div>
+    </section>
+
+    <!-- LIVE TRACKING -->
+    <section id="screen-track" class="screen">
+      <div class="sub-header">
+        <button class="icon-circle" onclick="switchScreen('home')">←</button>
+        <h2 style="font-size:16px;font-weight:800;">Live Order Tracking</h2>
+      </div>
+      <div class="card" id="track-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);font-weight:700;">ORDER NO</div>
+            <div style="font-size:18px;font-weight:800;" id="track-order-no">No active order</div>
+          </div>
+          <span class="status-pill" id="track-status">IDLE</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:8px;" id="track-dishes"></div>
+        <div id="live-map" style="display:none;"></div>
+      </div>
+    </section>
+
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-btn active" data-screen="home" onclick="switchScreen('home')"><span>🏠</span><span>Menu</span></button>
+      <button class="nav-btn" data-screen="cart" onclick="switchScreen('cart')"><span>🛒</span><span class="badge" id="cart-badge">0</span><span>Cart</span></button>
+      <button class="nav-btn" data-screen="track" onclick="switchScreen('track')"><span>🛵</span><span>Track</span></button>
+    </nav>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const WHATSAPP_NUMBER = "918866222897"; // Verify full 10-digit number
+    const STORE_COORDS = [21.0865, 72.8825]; // Sachin, Surat approximate store anchor
+    const DELIVERY_FEE = 20;
+    const FREE_DELIVERY_MIN = 300;
+
+    const sb = (!SUPABASE_URL.startsWith("YOUR_"))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const CATEGORIES = ["All", "Combos", "Burgers", "Fries", "Frankie", "Pizza", "Sandwich", "Drinks", "Dessert"];
+    const EXTRAS = [
+      { id: "meal", name: "Make it a Meal (Fries + Cold Drink)", price: 79 },
+      { id: "cheese", name: "Extra Cheese Slice", price: 20 },
+      { id: "dip", name: "Cheese / Mayo / Peri Peri Dip", price: 20 }
+    ];
+    const MENU = [
+      { id: "combo-mini", name: "Mini Meal", cat: "Combos", emoji: "🍔", desc: "Chatpata Burger + Cold Drink", variants: [{ label: "Regular", price: 49 }, { label: "Cheese", price: 69 }] },
+      { id: "combo-value", name: "Best Value Meal", cat: "Combos", emoji: "🍟", desc: "Chatpata Burger + Fries + Cold Drink", variants: [{ label: "Regular", price: 109 }, { label: "Cheese", price: 129 }] },
+      { id: "b-chatpata", name: "Chatpata Burger", cat: "Burgers", emoji: "🍔", desc: "Signature veg burger", variants: [{ label: "Regular", price: 45 }, { label: "Cheese", price: 59 }] },
+      { id: "b-jain", name: "Pure Jain Burger", cat: "Burgers", jain: true, emoji: "🍔", desc: "No onion, no garlic", variants: [{ label: "Regular", price: 59 }, { label: "Cheese", price: 79 }] },
+      { id: "f-peri", name: "Peri Peri Fries", cat: "Fries", emoji: "🍟", desc: "Crispy spicy fries", variants: [{ label: "Regular", price: 79 }, { label: "Cheese Loaded", price: 149 }] },
+      { id: "w-veg", name: "Veg / Jain Frankie", cat: "Frankie", jain: true, emoji: "🌯", desc: "Street-style rolled wrap", variants: [{ label: "Regular", price: 79 }, { label: "Cheese", price: 99 }] },
+      { id: "p-marg", name: "Margherita Pizza (7\")", cat: "Pizza", jain: true, emoji: "🍕", desc: "Cheesy 7-inch pizza", variants: [{ label: "Say Cheese", price: 99 }, { label: "Double Cheese", price: 139 }] },
+      { id: "sw-indori", name: "Indori Cheese Grill", cat: "Sandwich", jain: true, emoji: "🥪", desc: "Grilled sandwich", variants: [{ label: "2 Bread", price: 119 }, { label: "3 Bread", price: 159 }] },
+      { id: "d-coco", name: "Cold Coco", cat: "Drinks", jain: true, emoji: "🥤", desc: "Chilled chocolate coco", variants: [{ label: "Regular", price: 69 }, { label: "With Ice Cream", price: 89 }] },
+      { id: "ds-lava", name: "Choco Lava", cat: "Dessert", jain: true, emoji: "🌋", desc: "Warm molten cake", variants: [{ label: "Regular", price: 69 }, { label: "With Ice Cream", price: 99 }] }
+    ];
+
+    let orderMode = "delivery";
+    let activeCat = "All";
+    let jainOnly = false;
+    let cart = [];
+    let currentItem = null, varIdx = 0, addons = new Set(), qty = 1;
+    let gpsCoords = null;
+    let activeOrderId = localStorage.getItem("chatpata_active_order_id") || null;
+    let mapInstance = null, riderMarker = null;
+
+    function init() {
+      renderCats();
+      renderMenu();
+      document.getElementById("search-input").addEventListener("input", renderMenu);
+      document.getElementById("jain-btn").addEventListener("click", () => {
+        jainOnly = !jainOnly;
+        toast(jainOnly ? "Jain / Upvas filter ON" : "All veg items");
+        renderMenu();
+      });
+      if (activeOrderId) subscribeToOrder(activeOrderId);
+    }
+
+    function setOrderMode(mode) {
+      orderMode = mode;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      document.getElementById("cart-mode-label").textContent = mode.replace("_", "-").toUpperCase();
+    }
+
+    function renderCats() {
+      document.getElementById("categories-strip").innerHTML = CATEGORIES.map(c => `
+        <div class="cat-pill ${activeCat === c ? "active" : ""}" onclick="activeCat='${c}';renderCats();renderMenu();">
+          <div class="cat-icon">🍽️</div>
+          <div class="cat-name">${c}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderMenu() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const items = MENU.filter(i => (activeCat === "All" || i.cat === activeCat) && (!jainOnly || i.jain) && (!q || i.name.toLowerCase().includes(q)));
+      document.getElementById("menu-list").innerHTML = items.map(i => `
+        <div class="menu-card" onclick="openDetail('${i.id}')">
+          <div class="menu-thumb">${i.emoji}</div>
+          <div style="flex:1;">
+            <div class="menu-name">${i.name} ${i.jain ? '<span class="jain-tag">JAIN</span>' : ''}</div>
+            <div class="menu-desc">${i.desc}</div>
+            <div class="menu-bottom">
+              <span class="menu-price">₹${i.variants[0].price}+</span>
+              <button class="add-mini-btn">+ Add</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openDetail(id) {
+      currentItem = MENU.find(i => i.id === id);
+      varIdx = 0; addons = new Set(); qty = 1;
+      document.getElementById("detail-emoji").textContent = currentItem.emoji;
+      document.getElementById("detail-title").textContent = currentItem.name;
+      document.getElementById("detail-desc").textContent = currentItem.desc;
+      renderDetail();
+      document.getElementById("bottom-nav").style.display = "none";
+      switchScreen("detail", true);
+    }
+
+    function renderDetail() {
+      document.getElementById("detail-variants").innerHTML = currentItem.variants.map((v, idx) =>
+        `<button class="variant-pill ${idx === varIdx ? "active" : ""}" onclick="varIdx=${idx};renderDetail();">${v.label} — ₹${v.price}</button>`
+      ).join("");
+      document.getElementById("detail-addons").innerHTML = EXTRAS.map(e => `
+        <label class="addon-row">
+          <span><input type="checkbox" ${addons.has(e.id) ? "checked" : ""} onchange="toggleAddon('${e.id}')"/> ${e.name}</span>
+          <strong>+₹${e.price}</strong>
+        </label>
+      `).join("");
+      const unit = currentItem.variants[varIdx].price + [...addons].reduce((s, id) => s + EXTRAS.find(e => e.id === id).price, 0);
+      document.getElementById("detail-price").textContent = `₹${unit}`;
+      document.getElementById("detail-qty").textContent = qty;
+      document.getElementById("detail-total").textContent = `₹${unit * qty}`;
+    }
+
+    function toggleAddon(id) { addons.has(id) ? addons.delete(id) : addons.add(id); renderDetail(); }
+    function changeQty(d) { qty = Math.max(1, qty + d); renderDetail(); }
+    function closeDetail() { document.
