@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chatpata Sachin — Delivery Partner App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #FF6B00;
+      --primary-soft: #FFF2E8;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #16A34A;
+      --green-soft: #ECFDF5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #E5E7EB; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .shell { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; padding-bottom: 32px; }
+    header { background: var(--card); padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
+    .pill { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); }
+    .card { background: var(--card); margin: 12px 14px 0; border-radius: 16px; padding: 14px; border: 1px solid var(--border); }
+    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .tag { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); text-transform: uppercase; }
+    .meta { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .chk-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13px; cursor: pointer; }
+    .chk-row:last-child { border-bottom: none; }
+    .chk-row input { width: 18px; height: 18px; accent-color: var(--green); }
+    .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .btn-sm { text-decoration: none; text-align: center; padding: 9px 6px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+    .btn { width: 100%; border: none; border-radius: 12px; padding: 12px; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-dark { background: #111827; color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    #rider-map { height: 190px; border-radius: 12px; margin-top: 10px; border: 1px solid var(--border); display: none; }
+    .drawer { background: #F9FAFB; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .input { width: 100%; height: 42px; border-radius: 10px; border: 1.5px solid var(--border); padding: 0 12px; font-size: 14px; font-weight: 700; margin-top: 6px; background: #fff; }
+    .return-box { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-weight: 800; font-size: 14px; }
+    .qr-box { text-align: center; padding: 12px; border: 1px dashed var(--border); border-radius: 12px; margin-top: 8px; background: #fff; }
+    .empty { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div style="font-size:15px;font-weight:800;">Chatpata Rider</div>
+        <div style="font-size:11.5px;color:var(--muted);">Sachin Delivery Partner</div>
+      </div>
+      <span class="pill" id="gps-pill">GPS Idle</span>
+    </header>
+    <div id="orders-wrap"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const MANAGER_WHATSAPP = "918866222897"; // Verify full 10-digit number
+    const STORE_COORDS = [21.0865, 72.8825];
+    const UPI_ID = "chatpatasachin@upi"; // Replace with your merchant UPI ID
+
+    const sb = (!SUPABASE_URL.startsWith("YOUR_"))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let orders = [];
+    let watchId = null;
+    let mapInstance = null;
+    let riderMarker = null;
+    let cashInputs = {}; // orderId -> string
+
+    function chime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = 880;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 200);
+      } catch (_) {}
+    }
+
+    async function load() {
+      if (!sb) {
+        orders = [{
+          id: "demo-r1",
+          order_no: "CHP-2041",
+          order_mode: "delivery",
+          customer_name: "Rohan Patel",
+          customer_phone: "9825000001",
+          address_text: "Near Sachin GIDC Gate 2, Surat",
+          customer_lat: 21.091,
+          customer_lng: 72.888,
+          items: [
+            { name: "Best Value Meal", variant: "Cheese", qty: 1, price: 129 },
+            { name: "Cold Coco", variant: "With Ice Cream", qty: 1, price: 89 }
+          ],
+          packing_checklist: { ketchup: false, dips: false, tissues: false, items_verified: false },
+          total: 218,
+          payment_method: "cash",
+          rider_reached_store: false,
+          rider_reached_customer: false,
+          returned_to_restaurant: false,
+          status: "ready_to_collect"
+        }];
+        render();
+        return;
+      }
+
+      const { data } = await sb
+        .from("orders")
+        .select("*")
+        .eq("order_mode", "delivery")
+        .in("status", ["ready_to_collect", "out_for_delivery"])
+        .order("created_at", { ascending: false });
+      orders = data || [];
+      render();
+
+      sb.channel("rider-orders")
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
+          const row = payload.new;
+          if (!row || row.order_mode !== "delivery") return;
+          if (payload.eventType === "INSERT" && row.status === "ready_to_collect") chime();
+          const idx = orders.findIndex(o => o.id === row.id);
+          if (["ready_to_collect", "out_for_delivery"].includes(row.status) && !row.returned_to_restaurant) {
+            if (idx >= 0) orders[idx] = row;
+            else { orders.unshift(row); chime(); }
+          } else if (idx >= 0) {
+            orders.splice(idx, 1);
+          }
+          render();
+        })
+        .subscribe();
+    }
+
+    async function confirmReachedStore(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      o.rider_reached_store = true;
+      if (sb) await sb.from("orders").update({ rider_reached_store: true }).eq("id", id);
+      render();
+    }
+
+    async function toggleCheck(id, key) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const chk = { ...(o.packing_checklist || {}), [key]: !(o.packing_checklist || {})[key] };
+      o.packing_checklist = chk;
+      if (sb) await sb.from("orders").update({ packing_checklist: chk }).eq("id", id);
+      render();
+    }
+
+    async function startDelivery(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = "out_for_delivery";
+      if (sb) await sb.from("orders").update({ status: "out_for_delivery" }).eq("id", id);
+      startGPSTracking(id);
+      render();
+    }
+
+    function startGPSTracking(orderId) {
+      if (!navigator.geolocation) return;
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      document.getElementById("gps-pill").textContent = "● Live GPS";
+      watchId = navigator.geolocation.watchPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        updateMap(lat, lng);
+        if (sb) {
+          await sb.from("orders").update({
+            rider_lat: lat,
+            rider_lng: lng,
+            rider_updated_at: new Date().toISOString()
+          }).eq("id", orderId);
+        }
+      }, () => {
+        document.getElementById("gps-pill").textContent = "GPS Denied";
+      }, { enableHighAccuracy: true, maximumAge: 5000 });
+    }
+
+    function updateMap(lat, lng) {
+      const el = document.getElementById("rider-map");
+      if (!el) return;
+      el.style.display = "block";
+      if (!mapInstance) {
+        mapInstance = L.map("rider-map").setView([lat, lng], 14);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
+      }
+      if (!riderMarker) riderMarker = L.marker([lat, lng]).addTo(mapInstance).bindPopup("You");
+      else riderMarker.setLatLng([lat, lng]);
+      mapInstance.panTo([lat, lng]);
+    }
+
+    async function setPaymentMethod(id, method) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      o.payment_method = method;
+      if (sb) await sb.from("orders").update({ payment_method: method }).eq("id", id);
+      render();
+    }
+
+    async function completeAndReturn(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const cashCollected = Number(cashInputs[id] ?? (o.payment_method === "cash" ? o.total : 0)) || 0;
+      const patch = {
+        status: "completed",
+        rider_reached_customer: true,
+        payment_confirmed: true,
+        cash_collected: cashCollected,
+        returned_to_restaurant: true
+      };
+      if (sb) await sb.from("orders").update(patch).eq("id", id);
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        document.getElementById("gps-pill").textContent = "GPS Idle";
+      }
+      orders = orders.filter(x => x.id !== id);
+      render();
+    }
+
+    function render() {
+      const wrap = document.getElementById("orders-wrap");
+      if (!orders.length) {
+        wrap.innerHTML = `<div class="empty">No active delivery pickups right now.<br/>You'll get an alert when Manager marks an order Ready.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = orders.map(o => {
+        const chk = o.packing_checklist || {};
+        const allChecked = !!(chk.items_verified && chk.ketchup && chk.dips && chk.tissues);
+        const collected = Number(cashInputs[o.id] ?? (o.payment_method === "cash" ? "" : o.total)) || 0;
+        const changeReturn = Math.max(collected - Number(o.total || 0), 0);
+        const waCust = `https://wa.me/91${(o.customer_phone || "").replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(`Hi ${o.customer_name}, your Chatpata Sachin order #${o.order_no} is on the way.`)}`;
+        const waMgr = `https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(`Rider assistance needed for order #${o.order_no}`)}`;
+
+        return `
+          <article class="card">
+            <div class="order-top">
+              <div>
+                <div style="font-size:17px;font-weight:800;">KOT #${o.order_no}</div>
+                <div class="meta"><strong>${o.customer_name}</strong> • ${o.customer_phone}</div>
+              </div>
+              <span class="tag">${o.status.replaceAll("_", " ")}</span>
+            </div>
+            <div class="meta">📍 ${o.address_text || "Sachin Delivery"}</div>
+            <div class="meta" style="margin-top:4px;"><strong>Dishes:</strong> ${(o.items || []).map(i => `${i.qty}× ${i.name} (${i.variant})`).join(", ")}</div>
+
+            <div class="btn-row">
+              <a class="btn-sm" href="tel:${o.customer_phone}">📞 Call</a>
+              <a class="btn-sm" href="${waCust}" target="_blank">💬 WhatsApp</a>
+              <a class="btn-sm" href="${waMgr}" target="_blank">🧑‍🍳 Manager</a>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">Pickup & Packing Checklist</div>
+              <label class="chk-row"><input type="checkbox" ${chk.items_verified ? "checked" : ""} onchange="toggleCheck('${o.id}','items_verified')"/> All dishes verified</label>
+              <label class="chk-row"><input type="checkbox" ${chk.ketchup ? "checked" : ""} onchange="toggleCheck('${o.id}','ketchup')"/> Ketchup pouches packed</label>
+              <label class="chk-row"><input type="checkbox" ${chk.dips ? "checked" : ""} onchange="toggleCheck('${o.id}','dips')"/> Dips / sauces packed</label>
+              <label class="chk-row"><input type="checkbox" ${chk.tissues ? "checked" : ""} onchange="toggleCheck('${o.id}','tissues')"/> Tissues & cutlery packed</label>
+            </div>
+
+            ${!o.rider_reached_store ? `
+              <button class="btn btn-dark" onclick="confirmReachedStore('${o.id}')">1. Confirm Reached Restaurant</button>
+            ` : `
+              <button class="btn btn-primary" ${!allChecked || o.status === "out_for_delivery" ? "disabled" : ""} onclick="startDelivery('${o.id}')">
+                ${o.status === "out_for_delivery" ? "🛵 Out for Delivery (GPS Active)" : "2. Picked & Out for Delivery"}
+              </button>
+            `}
+
+            <div id="rider-map"></div>
+
+            <div class="drawer">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">Handover Payment (Total ₹${Number(o.total || 0).toFixed(0)})</strong>
+                <div>
+                  <button class="btn-sm" onclick="setPaymentMethod('${o.id}','cash')">Cash</button>
+                  <button class="btn-sm" onclick="setPaymentMethod('${o.id}','upi_qr')">UPI QR</button>
+                </div>
+              </div>
+              ${o.payment_method === "upi_qr" ? `
+                <div class="qr-box">
+                  <div style="font-size:12px;font-weight:800;">Scan UPI QR to Pay</div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">${UPI_ID} • ₹${Number(o.total || 0).toFixed(0)}</div>
+                </div>
+              ` : `
+                <input class="input" type="number" inputmode="numeric" placeholder="Cash collected from customer (₹)" value="${cashInputs[o.id] ?? ""}" oninput="cashInputs['${o.id}']=this.value; render();" />
+                <div class="return-box">
+                  <span>Auto Change / Return</span>
+                  <span>₹${changeReturn.toFixed(0)}</span>
+                </div>
+              `}
+              <button class="btn btn-green" onclick="completeAndReturn('${o.id}')">Delivered & Return to Restaurant</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    load();
+  </script>
+</body>
+</html>
