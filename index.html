@@ -300,10 +300,10 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "YOUR_SUPABASE_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SUPABASE_URL = "https://jbuinfomwswtenahjgpu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Qil6YTyeIVHLqUfWTNSbPw_dsbnpimv";
     const STORE_COORDS = [21.0865, 72.8825];
-    const sb = (!SUPABASE_URL.startsWith("YOUR_")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const CATS = [
       "All", "Combos", "Burgers", "Fries", "Frankie", "Fast Special",
@@ -318,7 +318,6 @@
     ];
 
     const MENU = [
-      // Combos (Page 1)
       { id: "c-mini", cat: "Combos", name: "Mini Meal", desc: "Chatpata Burger + Cold Drink", vars: [["Regular", 49], ["Cheese", 69]] },
       { id: "c-best", cat: "Combos", name: "Best Seller", desc: "2 Chatpata Burgers", vars: [["Regular", 79], ["Cheese", 109]] },
       { id: "c-value", cat: "Combos", name: "Best Value Meal", desc: "Chatpata Burger + French Fries + Cold Drink", vars: [["Regular", 109], ["Cheese", 129]] },
@@ -336,7 +335,6 @@
       { id: "c-sand", cat: "Combos", name: "Sandwich Combo", desc: "Indori Cheese Grill Sandwich (2 Bread) + French Fries + Cold Drink", vars: [["Combo", 199]] },
       { id: "c-pizza", cat: "Combos", name: "Pizza Combo (Mini Party)", desc: "Tandoori Paneer Cheese Pizza + Cheese Garlic Bread (4 Pcs) + Cold Drink", vars: [["Combo", 299]] },
 
-      // Burgers (Page 2)
       { id: "bg-1", cat: "Burgers", name: "Chatpata Burger", desc: "Signature veg burger", vars: [["Regular", 45], ["Cheese", 59]] },
       { id: "bg-2", cat: "Burgers", name: "Pure Jain Burger", jain: true, desc: "Jain burger", vars: [["Regular", 59], ["Cheese", 79]] },
       { id: "bg-3", cat: "Burgers", name: "Masaledar Burger", desc: "Schezwan / Peri Peri / Tandoori", vars: [["Regular", 59], ["Cheese", 79]] },
@@ -346,23 +344,19 @@
       { id: "bg-7", cat: "Burgers", name: "Paneer Pataka Burger", desc: "Spicy paneer burger", vars: [["Regular", 99], ["Cheese", 119]] },
       { id: "bg-8", cat: "Burgers", name: "Paneer & Cheese Blast Burger", desc: "Loaded paneer & cheese", vars: [["Regular", 149], ["Cheese", 169]] },
 
-      // Fries
       { id: "fr-1", cat: "Fries", name: "Salted Fries", desc: "Approx 100 gm", vars: [["Reg", 79], ["With Dip", 99], ["Cheese Loaded", 149]] },
       { id: "fr-2", cat: "Fries", name: "Peri Peri Fries", desc: "Approx 100 gm", vars: [["Reg", 79], ["With Dip", 99], ["Cheese Loaded", 149]] },
       { id: "fr-3", cat: "Fries", name: "Jain Banana Fries", jain: true, desc: "Crispy banana fries", vars: [["Reg", 99], ["With Dip", 119], ["Cheese Loaded", 199]] },
       { id: "fr-4", cat: "Fries", name: "Junglee Cheese Loaded Fries", desc: "Loaded fries", vars: [["Cheese Loaded", 199]] },
 
-      // Frankie / Wrap
       { id: "fk-1", cat: "Frankie", name: "Veg / Jain Frankie", jain: true, desc: "Street wrap", vars: [["Reg", 79], ["Cheese", 99]] },
       { id: "fk-2", cat: "Frankie", name: "Paneer Pataka Frankie", desc: "Paneer roll", vars: [["Reg", 129], ["Cheese", 149]] },
       { id: "fk-3", cat: "Frankie", name: "Cheese Lava Frankie", jain: true, desc: "Cheese lava roll", vars: [["Reg", 129], ["Cheese", 149]] },
 
-      // Fast Special
       { id: "up-1", cat: "Fast Special", name: "Sabudana Vada", jain: true, desc: "100% Upvas Friendly", vars: [["4 Pcs", 69], ["6 Pcs", 99]] },
       { id: "up-2", cat: "Fast Special", name: "Sabudana Khichdi", jain: true, desc: "100% Upvas Friendly", vars: [["Regular", 69]] },
       { id: "up-3", cat: "Fast Special", name: "Farali Fries / Jain Banana Fries", jain: true, desc: "100% Upvas Friendly", vars: [["Reg", 79], ["Jain", 99]] },
 
-      // Starters & Garlic Bread
       { id: "st-1", cat: "Starters", name: "Cheese Timepass", jain: true, desc: "Crunchy bites", vars: [["Regular", 69]] },
       { id: "st-2", cat: "Starters", name: "Cheese Biscuit Pie", jain: true, desc: "Baked pies", vars: [["6 Pcs", 99], ["10 Pcs", 149]] },
       { id: "st-3", cat: "Starters", name: "Veg Kurkure Momos", desc: "Crispy momos", vars: [["6 Pcs", 99], ["10 Pcs", 149]] },
@@ -370,7 +364,6 @@
       { id: "gb-2", cat: "Garlic Bread", name: "Cheese Chatpata Garlic Bread", jain: true, desc: "Chatpata garlic bread", vars: [["Regular", 149]] },
       { id: "gb-3", cat: "Garlic Bread", name: "Garlic Bread Platter (6 Pcs)", jain: true, desc: "6 Pcs", vars: [["6 Pcs", 199]] },
 
-      // Sandwiches & Grill Sandwich
       { id: "sw-1", cat: "Sandwiches", name: "Bread Butter", jain: true, desc: "Classic sandwich", vars: [["Reg", 49], ["Cheese", 79]] },
       { id: "sw-2", cat: "Sandwiches", name: "Bread Butter Jam / Chutney / Aloo", jain: true, desc: "Street sandwich", vars: [["Reg", 59], ["Cheese", 89]] },
       { id: "sw-3", cat: "Sandwiches", name: "Bombay Veg Sandwich", jain: true, desc: "Bombay style", vars: [["Reg", 79], ["Cheese", 99]] },
@@ -380,14 +373,12 @@
       { id: "gs-4", cat: "Grill Sandwich", name: "Italian Cheese Grill Sandwich", jain: true, desc: "Italian grill", vars: [["2 Bread", 119], ["3 Bread", 159]] },
       { id: "gs-5", cat: "Grill Sandwich", name: "Melting Cheese Sandwich", jain: true, desc: "Extra cheesy", vars: [["2 Bread", 149], ["3 Bread", 199]] },
 
-      // Street Style Cheesy Pizzas 7"
       { id: "pz-1", cat: "Pizzas 7\"", name: "Margherita Pizza (7\")", jain: true, desc: "Street style 7\"", vars: [["Say Cheese", 99], ["Double Cheese", 139]] },
       { id: "pz-2", cat: "Pizzas 7\"", name: "Farmhouse Pizza (7\")", jain: true, desc: "Street style 7\"", vars: [["Say Cheese", 119], ["Double Cheese", 159]] },
       { id: "pz-3", cat: "Pizzas 7\"", name: "Chatpata Cheese Pizza (7\")", desc: "Street style 7\"", vars: [["Say Cheese", 129], ["Double Cheese", 169]] },
       { id: "pz-4", cat: "Pizzas 7\"", name: "Tandoori Paneer Cheese Pizza (7\")", desc: "Street style 7\"", vars: [["Say Cheese", 149], ["Double Cheese", 189]] },
       { id: "pz-5", cat: "Pizzas 7\"", name: "Peri Peri Paneer Cheese Pizza (7\")", desc: "Street style 7\"", vars: [["Say Cheese", 149], ["Double Cheese", 189]] },
 
-      // Thanda Matlab, Milkshake & Thickshake, Desserts, Extras
       { id: "tm-1", cat: "Thanda Matlab", name: "Special Lassi", jain: true, desc: "Chilled lassi", vars: [["Without Ice Cream", 59], ["With Ice Cream", 79]] },
       { id: "tm-2", cat: "Thanda Matlab", name: "Cold Coffee", jain: true, desc: "Chilled coffee", vars: [["Without Ice Cream", 69], ["With Ice Cream", 89]] },
       { id: "tm-3", cat: "Thanda Matlab", name: "Cold Coco", jain: true, desc: "Surat coco", vars: [["Without Ice Cream", 69], ["With Ice Cream", 89]] },
@@ -412,7 +403,7 @@
       renderCats(); renderMenu(); updateBalance(false);
       document.getElementById("q").addEventListener("input", renderMenu);
       const savedId = localStorage.getItem("chatpata_active_order_id");
-      if (savedId && sb) subOrder(savedId);
+      if (savedId) subOrder(savedId);
     }
 
     function setMode(m) {
@@ -429,7 +420,7 @@
 
     function renderCats() {
       document.getElementById("cats").innerHTML = CATS.map(c =>
-        `<button class="cat ${c === cat ? "active" : ""}" onclick="cat='${c}';document.getElementById('cat-h').textContent=c==='All'?'All Items':c;renderCats();renderMenu();">${c}</button>`
+        `<button class="cat ${c === cat ? "active" : ""}" onclick="cat='${c}';document.getElementById('cat-h').textContent=cat==='All'?'All Items':cat;renderCats();renderMenu();">${c}</button>`
       ).join("");
     }
 
@@ -550,7 +541,6 @@
         customer_lat: gps?.lat ?? null, customer_lng: gps?.lng ?? null,
         items: cart, subtotal, delivery_fee, total, payment_method, status: "waiting_confirmation"
       };
-      if (!sb) { renderTrack(payload); return switchScreen("track"); }
       const { data, error } = await sb.from("orders").insert(payload).select().single();
       if (error) return toast(error.message);
       localStorage.setItem("chatpata_active_order_id", data.id);
