@@ -397,7 +397,7 @@
 
     let mode = "delivery", cat = "All", jainOnly = false, cart = [];
     let cur = null, vIdx = 0, addSet = new Set(), qty = 1, gps = null;
-    let map = null, riderPin = null;
+    let map = null, riderPin = null, hasCenteredRider = false;
 
     function init() {
       renderCats(); renderMenu(); updateBalance(false);
@@ -420,7 +420,7 @@
 
     function renderCats() {
       document.getElementById("cats").innerHTML = CATS.map(c =>
-        `<button class="cat ${c === cat ? "active" : ""}" onclick="cat='${c}';document.getElementById('cat-h').textContent=cat==='All'?'All Items':cat;renderCats();renderMenu();">${c}</button>`
+        `<button class="cat ${c === cat ? "active" : ""}" onclick="cat='${c}';document.getElementById('cat-h').textContent=c==='All'?'All Items':c;renderCats();renderMenu();">${c}</button>`
       ).join("");
     }
 
@@ -544,6 +544,7 @@
       const { data, error } = await sb.from("orders").insert(payload).select().single();
       if (error) return toast(error.message);
       localStorage.setItem("chatpata_active_order_id", data.id);
+      hasCenteredRider = false;
       cart = []; updateBalance(); subOrder(data.id); renderTrack(data); switchScreen("track");
     }
 
@@ -570,14 +571,21 @@
         el.style.display = "block";
         if (!map) {
           map = L.map("live-map").setView(STORE_COORDS, 14);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+          L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+            subdomains: "abcd",
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap &copy; CARTO"
+          }).addTo(map);
           L.marker(STORE_COORDS).addTo(map).bindPopup("Chatpata");
         }
         setTimeout(() => map.invalidateSize(), 150);
         if (o.rider_lat && o.rider_lng) {
           const p = [o.rider_lat, o.rider_lng];
           if (!riderPin) riderPin = L.marker(p).addTo(map).bindPopup("Rider"); else riderPin.setLatLng(p);
-          map.panTo(p);
+          if (!hasCenteredRider) {
+            map.panTo(p);
+            hasCenteredRider = true;
+          }
         }
       } else el.style.display = "none";
     }
@@ -587,6 +595,7 @@
       document.getElementById("screen-" + s).classList.add("active");
       document.querySelectorAll(".dock button").forEach(b => b.classList.toggle("active", b.dataset.s === s));
       if (s === "cart") renderCart();
+      if (s === "track" && map) setTimeout(() => map.invalidateSize(), 150);
     }
 
     function toast(m) {
