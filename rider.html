@@ -12,328 +12,65 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --amber: #FFA800;
-      --amber-deep: #F59E0B;
-      --amber-soft: #FFF4DC;
-      --surface: #FFFFFF;
-      --bg: #FFF9EE;
-      --ink: #1F2937;
-      --muted: #6B7280;
-      --line: #F3E8D2;
-      --green: #16A34A;
-      --green-soft: #DCFCE7;
+      --amber: #FFA800; --amber-deep: #F59E0B; --amber-soft: #FFF4DC;
+      --surface: #FFFFFF; --bg: #FFF9EE; --ink: #1F2937;
+      --muted: #6B7280; --line: #F3E8D2; --green: #16A34A; --green-soft: #DCFCE7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background: #1C1917;
-      color: var(--ink);
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-    .phone {
-      width: 100%;
-      max-width: 430px;
-      background: var(--bg);
-      min-height: 100vh;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    /* Top Bar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(255, 249, 238, 0.92);
-      backdrop-filter: blur(8px);
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid var(--line);
-    }
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      border: none;
-      background: var(--amber-soft);
-      color: var(--ink);
-      font-weight: 800;
-      font-size: 16px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #1C1917; color: var(--ink); display: flex; justify-content: center; min-height: 100vh; }
+    .phone { width: 100%; max-width: 430px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(255,249,238,0.94); backdrop-filter: blur(8px); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
+    .icon-btn { width: 38px; height: 38px; border-radius: 12px; border: none; background: var(--amber-soft); color: var(--ink); font-weight: 800; font-size: 16px; cursor: pointer; }
     .title-wrap { text-align: center; }
     .title-wrap h1 { font-size: 15px; font-weight: 800; }
     .title-wrap p { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .gps-chip {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--green-soft);
-      color: var(--green);
-      white-space: nowrap;
-    }
-
-    /* Segmented View Switch */
-    .seg {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin: 10px 14px 0;
-      background: var(--surface);
-      padding: 4px;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-    }
-    .seg button {
-      border: none;
-      background: transparent;
-      padding: 9px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .seg button.active {
-      background: var(--amber);
-      color: #fff;
-    }
-
-    /* Map Window + Stacked Floating Cards */
-    .map-stage {
-      position: relative;
-      margin: 12px 14px 0;
-      border-radius: 24px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
-      background: #E5E7EB;
-    }
-    #rider-map {
-      width: 100%;
-      height: 320px;
-      z-index: 1;
-    }
-    .map-controls {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .map-pill {
-      border: none;
-      background: rgba(255, 255, 255, 0.95);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 7px 10px;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-      cursor: pointer;
-    }
-
-    .stack {
-      padding: 0 14px 28px;
-      margin-top: -22px;
-      position: relative;
-      z-index: 15;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .float-card {
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 14px;
-      border: 1px solid var(--line);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
-    }
-    .driver-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .biker-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: var(--amber-soft);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .call-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--amber-soft);
-      color: var(--amber-deep);
-      display: grid;
-      place-items: center;
-      text-decoration: none;
-      font-size: 17px;
-      font-weight: 800;
-    }
-    .info-line {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 6px 0;
-      font-size: 12.5px;
-    }
+    .gps-chip { font-size: 10.5px; font-weight: 800; padding: 6px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); white-space: nowrap; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 14px 0; background: var(--surface); padding: 4px; border-radius: 14px; border: 1px solid var(--line); }
+    .seg button { border: none; background: transparent; padding: 9px; border-radius: 10px; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
+    .seg button.active { background: var(--amber); color: #fff; }
+    .map-stage { position: relative; margin: 12px 14px 0; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 12px 28px rgba(15,23,42,0.08); background: #E5E7EB; }
+    #rider-map { width: 100%; height: 310px; z-index: 1; }
+    .map-controls { position: absolute; top: 10px; right: 10px; z-index: 10; display: flex; flex-direction: column; gap: 6px; }
+    .map-pill { border: none; background: rgba(255,255,255,0.95); color: var(--ink); font-family: inherit; font-size: 11px; font-weight: 800; padding: 7px 10px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); cursor: pointer; }
+    .stack { padding: 0 14px 28px; margin-top: -22px; position: relative; z-index: 15; display: flex; flex-direction: column; gap: 10px; }
+    .float-card { background: var(--surface); border-radius: 20px; padding: 14px; border: 1px solid var(--line); box-shadow: 0 10px 24px rgba(15,23,42,0.07); }
+    .driver-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .biker-badge { width: 48px; height: 48px; border-radius: 14px; background: var(--amber-soft); display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
+    .call-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--amber-soft); color: var(--amber-deep); display: grid; place-items: center; text-decoration: none; font-size: 17px; font-weight: 800; }
+    .info-line { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 12.5px; }
     .info-line + .info-line { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px; }
-    .dot-ico {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: var(--amber-soft);
-      color: var(--amber-deep);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-    .action-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-top: 10px;
-    }
-    .mini-btn {
-      text-decoration: none;
-      text-align: center;
-      padding: 9px 6px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .cta-amber {
-      width: 100%;
-      border: none;
-      border-radius: 16px;
-      padding: 14px;
-      background: var(--amber);
-      color: #fff;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: none;
-      display: block;
-      text-align: center;
-      box-shadow: 0 8px 18px rgba(255, 168, 0, 0.28);
-    }
+    .dot-ico { width: 28px; height: 28px; border-radius: 9px; background: var(--amber-soft); color: var(--amber-deep); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+    .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+    .mini-btn { text-decoration: none; text-align: center; padding: 9px 6px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .cta-amber { width: 100%; border: none; border-radius: 16px; padding: 14px; background: var(--amber); color: #fff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; text-decoration: none; display: block; text-align: center; box-shadow: 0 8px 18px rgba(255,168,0,0.28); }
     .cta-dark { background: #111827; box-shadow: none; }
     .cta-green { background: var(--green); box-shadow: none; }
     .cta-amber:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-
-    /* Stepper & Checklist */
     .timeline { display: flex; flex-direction: column; gap: 10px; }
     .t-row { display: flex; gap: 10px; align-items: center; font-size: 12.5px; }
-    .t-badge {
-      width: 30px; height: 30px; border-radius: 50%;
-      background: var(--amber-soft); color: var(--amber-deep);
-      display: grid; place-items: center; font-weight: 800; flex-shrink: 0;
-    }
+    .t-badge { width: 30px; height: 30px; border-radius: 50%; background: var(--amber-soft); color: var(--amber-deep); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
     .t-badge.done { background: var(--green); color: #fff; }
-    .chk {
-      display: flex; align-items: center; gap: 9px;
-      padding: 8px 0; border-bottom: 1px dashed var(--line);
-      font-size: 12.5px; cursor: pointer;
-    }
+    .chk { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; cursor: pointer; }
     .chk:last-child { border-bottom: none; }
     .chk input { width: 17px; height: 17px; accent-color: var(--amber); }
-
-    /* Itemized Order Card (Right image vibe) */
-    .item-strip {
-      display: flex;
-      align-items: stretch;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      margin-bottom: 8px;
-    }
-    .qty-tab {
-      width: 42px;
-      background: var(--amber);
-      color: #fff;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-    .item-body {
-      flex: 1;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-    }
-
-    /* Cash / UPI Drawer */
-    .drawer {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 12px;
-      margin-top: 8px;
-    }
-    .inp {
-      width: 100%; height: 42px; border-radius: 12px;
-      border: 1.5px solid var(--line); padding: 0 12px;
-      font-family: inherit; font-size: 13.5px; font-weight: 700;
-      background: #fff; margin-top: 6px;
-    }
-    .change-bar {
-      margin-top: 8px; padding: 10px 12px; border-radius: 12px;
-      background: var(--green-soft); color: var(--green);
-      display: flex; justify-content: space-between; font-weight: 800; font-size: 13px;
-    }
-
-    /* History */
+    .item-strip { display: flex; align-items: stretch; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); margin-bottom: 8px; }
+    .qty-tab { width: 42px; background: var(--amber); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 14px; flex-shrink: 0; }
+    .item-body { flex: 1; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; }
+    .drawer { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-top: 8px; }
+    .inp { width: 100%; height: 42px; border-radius: 12px; border: 1.5px solid var(--line); padding: 0 12px; font-family: inherit; font-size: 13.5px; font-weight: 700; background: #fff; margin-top: 6px; }
+    .change-bar { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--green-soft); color: var(--green); display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; }
     .hist-wrap { padding: 12px 14px 32px; display: flex; flex-direction: column; gap: 10px; }
-    .summary-strip {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    }
-    .stat-box {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px;
-    }
+    .summary-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
     .stat-box span { font-size: 11px; color: var(--muted); font-weight: 700; }
     .stat-box strong { display: block; font-size: 19px; font-weight: 800; margin-top: 2px; }
-    .empty {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
-      padding: 36px 18px; text-align: center; color: var(--muted); font-size: 13px;
-    }
+    .empty { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 36px 18px; text-align: center; color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
   <div class="phone">
     <header class="topbar">
-      <button class="icon-btn" onclick="recenterRoute()" title="Re-center Map">⌖</button>
+      <button class="icon-btn" onclick="recenterRoute(true)" title="Re-center Map">⌖</button>
       <div class="title-wrap">
         <h1>Chatpata Rider</h1>
         <p id="active-kot-sub">Sachin Delivery Partner</p>
@@ -343,18 +80,17 @@
 
     <div class="seg">
       <button id="tab-active" class="active" onclick="setView('active')">Active Dispatch</button>
-      <button id="tab-history" onclick="setView('history')">Order History (<span id="hist-count">0</span>)</button>
+      <button id="tab-history" onclick="setView('history')">History (<span id="hist-count">0</span>)</button>
     </div>
 
     <section id="view-active">
       <div class="map-stage" id="map-stage">
         <div id="rider-map"></div>
         <div class="map-controls">
-          <button class="map-pill" onclick="recenterRoute()">Route View</button>
+          <button class="map-pill" onclick="recenterRoute(true)">Route View</button>
           <button class="map-pill" onclick="toggleDetails()">Details</button>
         </div>
       </div>
-
       <div class="stack" id="active-stack"></div>
     </section>
 
@@ -367,37 +103,41 @@
     const MANAGER_WHATSAPP = "918866222897";
     const UPI_ID = "chatpatasachin@upi";
     const STORE_COORDS = [21.0865, 72.8825];
+    const HISTORY_CACHE_KEY = "chatpata_rider_history_v1";
+
+    const TILE_PROVIDERS = [
+      { url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", opts: { subdomains: "abcd", maxZoom: 19, attribution: "&copy; CARTO" } },
+      { url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", opts: { subdomains: "abcd", maxZoom: 19, attribution: "&copy; CARTO" } },
+      { url: "https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png", opts: { maxZoom: 18, attribution: "&copy; Wikimedia" } }
+    ];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let activeOrders = [];
-    let historyOrders = [];
+    let historyOrders = loadCachedHistory();
     let showDetails = true;
     let watchId = null;
-    let map = null;
-    let routeLine = null;
-    let storeMarker = null;
-    let riderMarker = null;
-    let customerMarker = null;
-    let latestRiderCoords = null;
+    let wakeLock = null;
+    let rtChannel = null;
+    let map = null, tileLayer = null, tileIdx = 0, tileErrors = 0;
+    let routeLine = null, riderMarker = null, customerMarker = null;
+    let latestRiderCoords = null, trackedOrderId = null, lastDbPush = 0;
+    let hasInitialFit = false, lastRenderedOrderId = null;
     let cashInputs = {};
 
-    // Biker clipart SVG pin matching the warm amber delivery aesthetic
     const bikerIcon = L.divIcon({
       className: "",
       iconSize: [44, 44],
       iconAnchor: [22, 22],
-      html: `
-        <div style="width:44px;height:44px;border-radius:50%;background:#FFA800;border:3px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,0.28);display:grid;place-items:center;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <circle cx="6" cy="17" r="3" stroke="#1F2937" stroke-width="2.2" fill="#FFF9EE"/>
-            <circle cx="18" cy="17" r="3" stroke="#1F2937" stroke-width="2.2" fill="#FFF9EE"/>
-            <path d="M9 17h5l2-5h-4l-1-3H7" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="15.5" cy="6.5" r="2" fill="#1F2937"/>
-          </svg>
-        </div>
-      `
+      html: `<div style="width:44px;height:44px;border-radius:50%;background:#FFA800;border:3px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,0.28);display:grid;place-items:center;font-size:20px;">🛵</div>`
     });
+
+    function loadCachedHistory() {
+      try { return JSON.parse(localStorage.getItem(HISTORY_CACHE_KEY) || "[]"); } catch (_) { return []; }
+    }
+    function saveCachedHistory(list) {
+      try { localStorage.setItem(HISTORY_CACHE_KEY, JSON.stringify(list.slice(0, 30))); } catch (_) {}
+    }
 
     function chime() {
       try {
@@ -410,46 +150,126 @@
       } catch (_) {}
     }
 
+    async function setWakeLock(enable) {
+      try {
+        if (enable && "wakeLock" in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        } else if (!enable && wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (_) {}
+    }
+
     function setView(v) {
       document.getElementById("tab-active").classList.toggle("active", v === "active");
       document.getElementById("tab-history").classList.toggle("active", v === "history");
       document.getElementById("view-active").style.display = v === "active" ? "block" : "none";
       document.getElementById("view-history").style.display = v === "history" ? "flex" : "none";
-      if (v === "active" && map) setTimeout(() => map.invalidateSize(), 120);
+      if (v === "active" && map) setTimeout(() => { map.invalidateSize(); recenterRoute(false); }, 140);
       if (v === "history") renderHistory();
     }
 
-    function toggleDetails() {
-      showDetails = !showDetails;
-      renderActive();
+    function toggleDetails() { showDetails = !showDetails; renderActive(true); }
+
+    function applyTiles(idx) {
+      if (!map) return;
+      if (tileLayer) map.removeLayer(tileLayer);
+      const p = TILE_PROVIDERS[idx % TILE_PROVIDERS.length];
+      tileErrors = 0;
+      tileLayer = L.tileLayer(p.url, p.opts).addTo(map);
+      tileLayer.on("tileerror", () => {
+        tileErrors += 1;
+        if (tileErrors >= 4 && tileIdx < TILE_PROVIDERS.length - 1) {
+          tileIdx += 1;
+          applyTiles(tileIdx);
+        }
+      });
+    }
+
+    function initMap() {
+      if (map) return;
+      map = L.map("rider-map", { zoomControl: false }).setView(STORE_COORDS, 13);
+      applyTiles(0);
+      L.circleMarker(STORE_COORDS, { radius: 8, color: "#fff", weight: 2, fillColor: "#111827", fillOpacity: 1 }).addTo(map).bindPopup("Chatpata Sachin");
+    }
+
+    function drawRoute(order, forceFit = false) {
+      if (!map || !order) return;
+      const riderPt = latestRiderCoords || ((order.rider_lat && order.rider_lng) ? [order.rider_lat, order.rider_lng] : STORE_COORDS);
+      if (!riderMarker) riderMarker = L.marker(riderPt, { icon: bikerIcon }).addTo(map).bindPopup("Rider");
+      else riderMarker.setLatLng(riderPt);
+
+      const points = [STORE_COORDS, riderPt];
+      if (order.customer_lat && order.customer_lng) {
+        const custPt = [order.customer_lat, order.customer_lng];
+        if (!customerMarker) customerMarker = L.circleMarker(custPt, { radius: 9, color: "#fff", weight: 2.5, fillColor: "#FFA800", fillOpacity: 1 }).addTo(map).bindPopup("Customer");
+        else customerMarker.setLatLng(custPt);
+        points.push(custPt);
+      } else if (customerMarker) {
+        map.removeLayer(customerMarker);
+        customerMarker = null;
+      }
+
+      if (routeLine) map.removeLayer(routeLine);
+      routeLine = L.polyline(points, { color: "#FFA800", weight: 5, opacity: 0.95, lineJoin: "round" }).addTo(map);
+
+      if (forceFit || !hasInitialFit) {
+        map.fitBounds(points, { padding: [32, 32], maxZoom: 16 });
+        hasInitialFit = true;
+      }
+    }
+
+    function recenterRoute(force = true) {
+      if (activeOrders[0]) drawRoute(activeOrders[0], force);
+      else if (map) map.setView(STORE_COORDS, 13);
+    }
+
+    function stopGPS() {
+      if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+      trackedOrderId = null;
+      setWakeLock(false);
+      document.getElementById("gps-pill").textContent = "GPS Idle";
+    }
+
+    function startGPS(orderId) {
+      if (!navigator.geolocation) return;
+      if (trackedOrderId === orderId && watchId !== null) return;
+      stopGPS();
+      trackedOrderId = orderId;
+      setWakeLock(true);
+      document.getElementById("gps-pill").textContent = "● Live GPS";
+
+      watchId = navigator.geolocation.watchPosition(async (pos) => {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        if (latestRiderCoords && Math.hypot(lat - latestRiderCoords[0], lng - latestRiderCoords[1]) < 0.00003) return;
+        latestRiderCoords = [lat, lng];
+        const cur = activeOrders.find(o => o.id === orderId);
+        if (cur) { cur.rider_lat = lat; cur.rider_lng = lng; drawRoute(cur, false); }
+
+        const now = Date.now();
+        if (now - lastDbPush >= 4000) {
+          lastDbPush = now;
+          await sb.from("orders").update({ rider_lat: lat, rider_lng: lng, rider_updated_at: new Date().toISOString() }).eq("id", orderId);
+        }
+      }, () => { document.getElementById("gps-pill").textContent = "GPS Denied"; }, { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 });
     }
 
     async function load() {
       const [{ data: active }, { data: completed }] = await Promise.all([
-        sb.from("orders")
-          .select("*")
-          .eq("order_mode", "delivery")
-          .in("status", ["ready_to_collect", "out_for_delivery"])
-          .order("created_at", { ascending: false }),
-        sb.from("orders")
-          .select("*")
-          .eq("order_mode", "delivery")
-          .eq("status", "completed")
-          .order("created_at", { ascending: false })
-          .limit(25)
+        sb.from("orders").select("*").eq("order_mode", "delivery").in("status", ["ready_to_collect", "out_for_delivery"]).order("created_at", { ascending: false }),
+        sb.from("orders").select("*").eq("order_mode", "delivery").eq("status", "completed").order("created_at", { ascending: false }).limit(25)
       ]);
-
       activeOrders = active || [];
-      historyOrders = completed || [];
+      if (completed && completed.length) { historyOrders = completed; saveCachedHistory(historyOrders); }
       document.getElementById("hist-count").textContent = historyOrders.length;
 
       initMap();
-      renderActive();
+      renderActive(true);
+      syncRiderTracking();
 
-      const live = activeOrders.find(o => o.status === "out_for_delivery");
-      if (live) startGPS(live.id);
-
-      sb.channel("rider-dispatch-v2")
+      if (rtChannel) sb.removeChannel(rtChannel);
+      rtChannel = sb.channel("rider-dispatch-v3")
         .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
           const row = payload.new;
           if (!row || row.order_mode !== "delivery") return;
@@ -457,178 +277,95 @@
 
           activeOrders = activeOrders.filter(o => o.id !== row.id);
           historyOrders = historyOrders.filter(o => o.id !== row.id);
-
-          if (["ready_to_collect", "out_for_delivery"].includes(row.status) && !row.returned_to_restaurant) {
-            activeOrders.unshift(row);
-          } else if (row.status === "completed") {
-            historyOrders.unshift(row);
-          }
+          if (["ready_to_collect", "out_for_delivery"].includes(row.status) && !row.returned_to_restaurant) activeOrders.unshift(row);
+          else if (row.status === "completed") { historyOrders.unshift(row); saveCachedHistory(historyOrders); }
 
           document.getElementById("hist-count").textContent = historyOrders.length;
-          renderActive();
-          if (document.getElementById("view-history").style.display !== "none") renderHistory();
-        })
-        .subscribe();
+          renderActive(false);
+          syncRiderTracking();
+        }).subscribe();
     }
 
-    function initMap() {
-      if (map) return;
-      map = L.map("rider-map", { zoomControl: false }).setView(STORE_COORDS, 13);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap &copy; CARTO"
-      }).addTo(map);
-      storeMarker = L.circleMarker(STORE_COORDS, {
-        radius: 8, color: "#fff", weight: 2, fillColor: "#111827", fillOpacity: 1
-      }).addTo(map).bindPopup("Chatpata Sachin");
-    }
-
-    function drawRoute(order) {
-      if (!map || !order) return;
-      const riderPt = (latestRiderCoords)
-        ? latestRiderCoords
-        : (order.rider_lat && order.rider_lng ? [order.rider_lat, order.rider_lng] : STORE_COORDS);
-
-      if (!riderMarker) riderMarker = L.marker(riderPt, { icon: bikerIcon }).addTo(map).bindPopup("Rider");
-      else riderMarker.setLatLng(riderPt);
-
-      const points = [STORE_COORDS, riderPt];
-      if (order.customer_lat && order.customer_lng) {
-        const custPt = [order.customer_lat, order.customer_lng];
-        if (!customerMarker) {
-          customerMarker = L.circleMarker(custPt, {
-            radius: 9, color: "#fff", weight: 2.5, fillColor: "#FFA800", fillOpacity: 1
-          }).addTo(map).bindPopup("Customer");
-        } else {
-          customerMarker.setLatLng(custPt);
-        }
-        points.push(custPt);
-      }
-
-      if (routeLine) map.removeLayer(routeLine);
-      routeLine = L.polyline(points, {
-        color: "#FFA800",
-        weight: 5,
-        opacity: 0.95,
-        lineJoin: "round"
-      }).addTo(map);
-
-      map.fitBounds(points, { padding: [32, 32] });
-    }
-
-    function recenterRoute() {
-      if (activeOrders[0]) drawRoute(activeOrders[0]);
-      else if (map) map.setView(STORE_COORDS, 13);
+    function syncRiderTracking() {
+      const live = activeOrders.find(o => o.status === "out_for_delivery");
+      if (live) startGPS(live.id);
+      else stopGPS();
     }
 
     async function confirmStore(id) {
-      const o = activeOrders.find(x => x.id === id);
-      if (!o) return;
+      const o = activeOrders.find(x => x.id === id); if (!o) return;
       o.rider_reached_store = true;
       await sb.from("orders").update({ rider_reached_store: true }).eq("id", id);
-      renderActive();
+      renderActive(true);
     }
 
     async function toggleCheck(id, key) {
-      const o = activeOrders.find(x => x.id === id);
-      if (!o) return;
+      const o = activeOrders.find(x => x.id === id); if (!o) return;
       const chk = { ...(o.packing_checklist || {}), [key]: !(o.packing_checklist || {})[key] };
       o.packing_checklist = chk;
       await sb.from("orders").update({ packing_checklist: chk }).eq("id", id);
-      renderActive();
+      renderActive(true);
     }
 
     async function startDelivery(id) {
-      const o = activeOrders.find(x => x.id === id);
-      if (!o) return;
+      const o = activeOrders.find(x => x.id === id); if (!o) return;
       o.status = "out_for_delivery";
+      hasInitialFit = false;
       await sb.from("orders").update({ status: "out_for_delivery" }).eq("id", id);
       startGPS(id);
-      renderActive();
+      renderActive(true);
     }
 
-    function startGPS(orderId) {
-      if (!navigator.geolocation) return;
-      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-      document.getElementById("gps-pill").textContent = "● Live GPS";
-      watchId = navigator.geolocation.watchPosition(async (pos) => {
-        latestRiderCoords = [pos.coords.latitude, pos.coords.longitude];
-        const current = activeOrders.find(x => x.id === orderId);
-        if (current) {
-          current.rider_lat = latestRiderCoords[0];
-          current.rider_lng = latestRiderCoords[1];
-          drawRoute(current);
-        }
-        await sb.from("orders").update({
-          rider_lat: latestRiderCoords[0],
-          rider_lng: latestRiderCoords[1],
-          rider_updated_at: new Date().toISOString()
-        }).eq("id", orderId);
-      }, () => {
-        document.getElementById("gps-pill").textContent = "GPS Denied";
-      }, { enableHighAccuracy: true, maximumAge: 5000 });
-    }
-
-    async function setPayMode(id, mode) {
-      const o = activeOrders.find(x => x.id === id);
-      if (!o) return;
-      o.payment_method = mode;
-      await sb.from("orders").update({ payment_method: mode }).eq("id", id);
-      renderActive();
+    async function setPayMode(id, m) {
+      const o = activeOrders.find(x => x.id === id); if (!o) return;
+      o.payment_method = m;
+      await sb.from("orders").update({ payment_method: m }).eq("id", id);
+      renderActive(true);
     }
 
     async function completeRun(id) {
-      const o = activeOrders.find(x => x.id === id);
-      if (!o) return;
+      const o = activeOrders.find(x => x.id === id); if (!o) return;
       const total = Number(o.total || 0);
       const collected = Number(cashInputs[id] ?? (o.payment_method === "cash" ? total : 0)) || 0;
       const changeReturned = Math.max(collected - total, 0);
 
       await sb.from("orders").update({
-        status: "completed",
-        rider_reached_customer: true,
-        payment_confirmed: true,
-        cash_collected: collected,
-        change_returned: changeReturned,
-        returned_to_restaurant: true
+        status: "completed", rider_reached_customer: true, payment_confirmed: true,
+        cash_collected: collected, change_returned: changeReturned, returned_to_restaurant: true
       }).eq("id", id);
 
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-        watchId = null;
-        document.getElementById("gps-pill").textContent = "GPS Idle";
-      }
       activeOrders = activeOrders.filter(x => x.id !== id);
       historyOrders.unshift({ ...o, status: "completed", cash_collected: collected, change_returned: changeReturned });
+      saveCachedHistory(historyOrders);
       document.getElementById("hist-count").textContent = historyOrders.length;
-      renderActive();
+      syncRiderTracking();
+      renderActive(true);
     }
 
-    function renderActive() {
+    function renderActive(forceFit = false) {
       const stack = document.getElementById("active-stack");
       const stage = document.getElementById("map-stage");
-
       if (!activeOrders.length) {
         stage.style.display = "none";
         document.getElementById("active-kot-sub").textContent = "No active delivery";
         stack.style.marginTop = "14px";
+        lastRenderedOrderId = null;
         stack.innerHTML = `<div class="empty">No active pickups right now.<br/>You'll get an alert when Manager marks a delivery order Ready.</div>`;
         return;
       }
 
+      const o = activeOrders[0];
+      if (lastRenderedOrderId !== o.id) { hasInitialFit = false; latestRiderCoords = null; lastRenderedOrderId = o.id; }
       stage.style.display = "block";
       stack.style.marginTop = "-22px";
-      const o = activeOrders[0];
       document.getElementById("active-kot-sub").textContent = `KOT #${o.order_no} • ${o.status.replaceAll("_", " ")}`;
-      setTimeout(() => { map.invalidateSize(); drawRoute(o); }, 100);
+      setTimeout(() => { map.invalidateSize(); drawRoute(o, forceFit); }, 100);
 
       const chk = o.packing_checklist || {};
       const allChecked = !!(chk.items_verified && chk.ketchup && chk.dips && chk.tissues);
       const total = Number(o.total || 0);
       const collected = Number(cashInputs[o.id] ?? (o.payment_method === "cash" ? "" : total)) || 0;
       const changeReturn = Math.max(collected - total, 0);
-
       const waCust = `https://wa.me/91${(o.customer_phone || "").replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(`Hi ${o.customer_name}, your Chatpata Sachin order #${o.order_no} is on the way.`)}`;
       const waMgr = `https://wa.me/${MANAGER_WHATSAPP}?text=${encodeURIComponent(`Rider update for order #${o.order_no}`)}`;
       const dest = (o.customer_lat && o.customer_lng) ? `${o.customer_lat},${o.customer_lng}` : encodeURIComponent(o.address_text || "Sachin, Surat");
@@ -639,10 +376,7 @@
           <div class="driver-row">
             <div style="display:flex;align-items:center;gap:10px;">
               <div class="biker-badge">🛵</div>
-              <div>
-                <div style="font-size:11px;color:var(--muted);font-weight:700;">Customer • KOT #${o.order_no}</div>
-                <div style="font-size:15px;font-weight:800;">${o.customer_name}</div>
-              </div>
+              <div><div style="font-size:11px;color:var(--muted);font-weight:700;">Customer • KOT #${o.order_no}</div><div style="font-size:15px;font-weight:800;">${o.customer_name}</div></div>
             </div>
             <a class="call-circle" href="tel:${o.customer_phone}">📞</a>
           </div>
@@ -652,103 +386,60 @@
             <button class="mini-btn" onclick="toggleDetails()">${showDetails ? "Hide Items" : "Show Items"}</button>
           </div>
         </div>
-
         <div class="float-card">
-          <div class="info-line">
-            <div class="dot-ico">⏱</div>
-            <div><strong style="font-size:12px;">Payment &amp; Total</strong><div style="color:var(--muted);">₹${total.toFixed(0)} • ${(o.payment_method || "cash").toUpperCase()}</div></div>
-          </div>
-          <div class="info-line">
-            <div class="dot-ico">📍</div>
-            <div><strong style="font-size:12px;">Delivery Address</strong><div style="color:var(--muted);">${o.address_text || "Sachin, Surat"}</div></div>
-          </div>
+          <div class="info-line"><div class="dot-ico">₹</div><div><strong style="font-size:12px;">Payment &amp; Total</strong><div style="color:var(--muted);">₹${total.toFixed(0)} • ${(o.payment_method || "cash").toUpperCase()}</div></div></div>
+          <div class="info-line"><div class="dot-ico">📍</div><div><strong style="font-size:12px;">Delivery Address</strong><div style="color:var(--muted);">${o.address_text || "Sachin, Surat"}</div></div></div>
           <a class="cta-amber" style="margin-top:10px;" href="${navUrl}" target="_blank">Navigate Route (Google Maps)</a>
         </div>
-
         <div class="float-card">
           <div class="timeline">
             <div class="t-row"><span class="t-badge ${o.rider_reached_store ? "done" : ""}">1</span><span>Reached Restaurant</span></div>
             <div class="t-row"><span class="t-badge ${o.status === "out_for_delivery" ? "done" : ""}">2</span><span>Picked &amp; Out for Delivery</span></div>
             <div class="t-row"><span class="t-badge">3</span><span>Delivered &amp; Returned</span></div>
           </div>
-
           <div style="margin-top:12px;">
             <label class="chk"><input type="checkbox" ${chk.items_verified ? "checked" : ""} onchange="toggleCheck('${o.id}','items_verified')"/> Dishes verified</label>
             <label class="chk"><input type="checkbox" ${chk.ketchup ? "checked" : ""} onchange="toggleCheck('${o.id}','ketchup')"/> Ketchup pouches packed</label>
             <label class="chk"><input type="checkbox" ${chk.dips ? "checked" : ""} onchange="toggleCheck('${o.id}','dips')"/> Dips / sauces packed</label>
             <label class="chk"><input type="checkbox" ${chk.tissues ? "checked" : ""} onchange="toggleCheck('${o.id}','tissues')"/> Tissues &amp; cutlery packed</label>
           </div>
-
           ${!o.rider_reached_store
             ? `<button class="cta-amber cta-dark" style="margin-top:10px;" onclick="confirmStore('${o.id}')">1. Confirm Reached Restaurant</button>`
-            : `<button class="cta-amber" style="margin-top:10px;" ${!allChecked || o.status === "out_for_delivery" ? "disabled" : ""} onclick="startDelivery('${o.id}')">${o.status === "out_for_delivery" ? "Out for Delivery (GPS Active)" : "2. Picked & Out for Delivery"}</button>`
-          }
+            : `<button class="cta-amber" style="margin-top:10px;" ${!allChecked || o.status === "out_for_delivery" ? "disabled" : ""} onclick="startDelivery('${o.id}')">${o.status === "out_for_delivery" ? "Out for Delivery (GPS Active)" : "2. Picked & Out for Delivery"}</button>`}
         </div>
-
         ${showDetails ? `
           <div class="float-card">
             <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">Order Details</div>
-            ${(o.items || []).map(i => `
-              <div class="item-strip">
-                <div class="qty-tab">${i.qty}</div>
-                <div class="item-body">
-                  <div><strong>${i.name}</strong><div style="font-size:11px;color:var(--muted);">${i.variant}</div></div>
-                  <strong>₹${Number(i.price || 0) * Number(i.qty || 1)}</strong>
-                </div>
-              </div>
-            `).join("")}
-
+            ${(o.items || []).map(i => `<div class="item-strip"><div class="qty-tab">${i.qty}</div><div class="item-body"><div><strong>${i.name}</strong><div style="font-size:11px;color:var(--muted);">${i.variant}</div></div><strong>₹${Number(i.price || 0) * Number(i.qty || 1)}</strong></div></div>`).join("")}
             <div class="drawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <strong style="font-size:12.5px;">Handover (₹${total.toFixed(0)})</strong>
-                <div style="display:flex;gap:6px;">
-                  <button class="mini-btn" onclick="setPayMode('${o.id}','cash')">Cash</button>
-                  <button class="mini-btn" onclick="setPayMode('${o.id}','upi_qr')">UPI QR</button>
-                </div>
+                <div style="display:flex;gap:6px;"><button class="mini-btn" onclick="setPayMode('${o.id}','cash')">Cash</button><button class="mini-btn" onclick="setPayMode('${o.id}','upi_qr')">UPI QR</button></div>
               </div>
               ${o.payment_method === "upi_qr"
                 ? `<div style="text-align:center;padding:12px;background:#fff;border-radius:12px;margin-top:8px;border:1px dashed var(--line);font-size:12px;font-weight:700;">${UPI_ID} • ₹${total.toFixed(0)}</div>`
-                : `
-                  <input class="inp" type="number" inputmode="numeric" placeholder="Cash collected (₹)" value="${cashInputs[o.id] ?? ""}" oninput="cashInputs['${o.id}']=this.value; renderActive();" />
-                  <div class="change-bar"><span>Change to Return</span><span>₹${changeReturn.toFixed(0)}</span></div>
-                `
-              }
+                : `<input class="inp" type="number" inputmode="numeric" placeholder="Cash collected (₹)" value="${cashInputs[o.id] ?? ""}" oninput="cashInputs['${o.id}']=this.value; renderActive(false);" /><div class="change-bar"><span>Change to Return</span><span>₹${changeReturn.toFixed(0)}</span></div>`}
               <button class="cta-amber cta-green" style="margin-top:10px;" onclick="completeRun('${o.id}')">Delivered &amp; Return to Restaurant</button>
             </div>
-          </div>
-        ` : ""}
-      `;
+          </div>` : ""}`;
     }
 
     function renderHistory() {
       const wrap = document.getElementById("view-history");
       const totalCash = historyOrders.reduce((s, o) => s + Number(o.cash_collected || 0), 0);
       const totalChange = historyOrders.reduce((s, o) => s + Number(o.change_returned || 0), 0);
-
       wrap.innerHTML = `
         <div class="summary-strip">
           <div class="stat-box"><span>Cash Collected</span><strong>₹${totalCash.toFixed(0)}</strong></div>
           <div class="stat-box"><span>Change Returned</span><strong>₹${totalChange.toFixed(0)}</strong></div>
         </div>
-        ${!historyOrders.length
-          ? `<div class="empty">Completed deliveries will appear here.</div>`
-          : historyOrders.map(o => `
-            <div class="float-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>#${o.order_no} • ${o.customer_name}</strong>
-                <span class="gps-chip">Delivered</span>
-              </div>
-              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${o.address_text || "Sachin, Surat"}</div>
-              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-top:8px;">
-                <span>Order: ₹${Number(o.total || 0).toFixed(0)}</span>
-                <span>Cash: ₹${Number(o.cash_collected || 0).toFixed(0)}</span>
-              </div>
-            </div>
-          `).join("")
-        }
-      `;
+        ${!historyOrders.length ? `<div class="empty">Completed deliveries will appear here.</div>`
+          : historyOrders.map(o => `<div class="float-card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>#${o.order_no} • ${o.customer_name}</strong><span class="gps-chip">Delivered</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px;">${o.address_text || "Sachin, Surat"}</div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-top:8px;"><span>Order: ₹${Number(o.total || 0).toFixed(0)}</span><span>Cash: ₹${Number(o.cash_collected || 0).toFixed(0)}</span></div></div>`).join("")}`;
     }
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && trackedOrderId && !wakeLock) setWakeLock(true);
+    });
     load();
   </script>
 </body>
