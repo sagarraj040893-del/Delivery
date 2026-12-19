@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#FF6B00" />
-  <title>Chatpata Sachin — Kinetic Ordering</title>
+  <title>Chatpata Sachin — Complete Menu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -43,10 +43,10 @@
       overflow-x: hidden;
     }
     .screen { display: none; flex: 1; flex-direction: column; padding-bottom: 96px; }
-    .screen.active { display: flex; animation: screenIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .screen.active { display: flex; animation: screenIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 
     @keyframes screenIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes shimmer {
@@ -60,12 +60,12 @@
     }
     @keyframes popBadge {
       0% { transform: scale(1); }
-      45% { transform: scale(1.28) rotate(-4deg); }
+      45% { transform: scale(1.24) rotate(-3deg); }
       100% { transform: scale(1); }
     }
     @keyframes floatPill {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
-      100% { opacity: 0; transform: translate(120px, 320px) scale(0.35); }
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+      100% { opacity: 0; transform: translate(110px, 320px) scale(0.35); }
     }
 
     .topbar { padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -73,59 +73,43 @@
     .sticker {
       display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase;
       padding: 4px 9px; border-radius: 7px; border: 2px solid var(--ink);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .sticker:hover { transform: rotate(-4deg) scale(1.05); }
     .st-y { background: var(--yellow); transform: rotate(-2deg); }
     .st-b { background: var(--blue); color: #fff; transform: rotate(2deg); }
     .st-o { background: var(--orange); color: #fff; }
 
-    /* Pass Card with Foil Shimmer */
     .pass {
       margin: 6px 16px 14px;
       background: linear-gradient(135deg, #FF851B 0%, #FF5500 100%);
-      color: #fff;
-      border: 3px solid var(--ink);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 6px 6px 0 var(--ink);
-      position: relative;
-      overflow: hidden;
+      color: #fff; border: 3px solid var(--ink); border-radius: 22px; padding: 18px;
+      box-shadow: 6px 6px 0 var(--ink); position: relative; overflow: hidden;
     }
     .pass::after {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; width: 45%; height: 100%;
+      content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-      animation: shimmer 4.2s infinite ease-in-out;
-      pointer-events: none;
+      animation: shimmer 4.2s infinite ease-in-out; pointer-events: none;
     }
     .pass-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; }
-    .pass-h1 { font-size: 24px; font-weight: 800; margin-top: 12px; letter-spacing: -0.5px; }
+    .pass-h1 { font-size: 23px; font-weight: 800; margin-top: 12px; letter-spacing: -0.5px; }
     .pass-sub { font-size: 12px; opacity: 0.94; margin-top: 3px; }
     .pass-chip {
-      position: absolute; right: 16px; bottom: 16px;
-      background: var(--yellow); color: var(--ink); border: 2px solid var(--ink);
-      border-radius: 8px; padding: 4px 8px; font-size: 10px; font-weight: 800;
+      position: absolute; right: 16px; bottom: 16px; background: var(--yellow); color: var(--ink);
+      border: 2px solid var(--ink); border-radius: 8px; padding: 4px 8px; font-size: 10px; font-weight: 800;
     }
 
-    /* Balance Meter */
     .bal { margin: 0 16px 14px; }
     .bal-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
     .bal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
     .bal-num { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
     .meter { height: 11px; background: #DDD6C8; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .meter-bar { height: 100%; width: 0%; background: repeating-linear-gradient(45deg, var(--orange), var(--orange) 10px, #FF8E3C 10px, #FF8E3C 20px); transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .meter-bar { height: 100%; width: 0%; background: repeating-linear-gradient(45deg, var(--orange), var(--orange) 10px, #FF8E3C 10px, #FF8E3C 20px); transition: width 0.35s ease; }
 
-    /* Modes & Search */
     .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px 12px; }
     .mode-btn {
       border: 2.5px solid var(--ink); border-radius: 14px; padding: 9px 6px;
       background: #fff; font-family: inherit; font-size: 12px; font-weight: 800;
       cursor: pointer; box-shadow: 3px 3px 0 var(--ink);
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s;
     }
-    .mode-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
     .mode-btn.active { background: var(--yellow); transform: translate(-1px, -1px); }
 
     .search-row { display: flex; gap: 8px; margin: 0 16px 14px; }
@@ -136,11 +120,9 @@
     .jain-btn {
       padding: 0 13px; height: 42px; border-radius: 12px; border: 2.5px solid var(--ink);
       background: #fff; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
-      transition: all 0.2s ease;
     }
     .jain-btn.active { background: var(--blue); color: #fff; }
 
-    /* Dark Menu Panel */
     .panel {
       margin: 0 16px; background: var(--dark); color: #fff;
       border: 3px solid var(--ink); border-radius: 24px; padding: 16px;
@@ -153,40 +135,35 @@
     .cat {
       border: 1.5px solid #2E2E36; background: var(--dark-2); color: #E5E7EB;
       padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      white-space: nowrap; cursor: pointer; transition: all 0.15s ease;
+      white-space: nowrap; cursor: pointer;
     }
-    .cat.active { background: var(--orange); color: #fff; border-color: var(--orange); transform: scale(1.04); }
+    .cat.active { background: var(--orange); color: #fff; border-color: var(--orange); }
 
     .row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       padding: 12px 0; border-bottom: 1px solid #26262F; cursor: pointer;
-      transition: transform 0.16s ease;
     }
     .row:last-child { border-bottom: none; }
-    .row:active { transform: scale(0.98); }
     .avatar {
       width: 36px; height: 36px; border-radius: 11px; border: 2px solid var(--ink);
       display: grid; place-items: center; font-size: 14px; font-weight: 800; color: var(--ink); flex-shrink: 0;
     }
     .row-t { font-size: 13.5px; font-weight: 800; }
     .row-s { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
-    .row-p { font-size: 13.5px; font-weight: 800; color: var(--yellow); }
+    .row-p { font-size: 13.5px; font-weight: 800; color: var(--yellow); text-align: right; }
 
-    /* Sub-screens */
     .sub-head { padding: 14px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 2.5px solid var(--ink); background: var(--paper); position: sticky; top: 0; z-index: 20; }
     .back { width: 36px; height: 36px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; font-weight: 800; cursor: pointer; }
     .card { margin: 14px 16px 0; background: #fff; border: 2.5px solid var(--ink); border-radius: 18px; padding: 14px; box-shadow: 4px 4px 0 var(--ink); }
     .inp { width: 100%; height: 42px; border-radius: 10px; border: 2px solid var(--ink); padding: 0 12px; font-family: inherit; font-size: 13px; margin-bottom: 8px; background: var(--paper); }
-    .var { border: 2px solid var(--ink); background: #fff; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; margin: 0 6px 6px 0; transition: transform 0.15s; }
-    .var.active { background: var(--yellow); transform: translateY(-1px); }
+    .var { border: 2px solid var(--ink); background: #fff; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; margin: 0 6px 6px 0; }
+    .var.active { background: var(--yellow); }
     .cta {
       width: 100%; height: 48px; border-radius: 14px; border: 2.5px solid var(--ink);
       background: var(--orange); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
-      box-shadow: 4px 4px 0 var(--ink); transition: transform 0.14s ease;
+      box-shadow: 4px 4px 0 var(--ink);
     }
-    .cta:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 
-    /* Live Radar Stepper */
     .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
     .step { text-align: center; font-size: 10px; font-weight: 800; color: var(--muted); }
     .step-dot {
@@ -198,7 +175,6 @@
     .step.live { color: var(--ink); }
     #live-map { height: 210px; border-radius: 14px; border: 2px solid var(--ink); margin-top: 12px; display: none; }
 
-    /* Dock */
     .dock {
       position: fixed; bottom: 10px; width: calc(100% - 24px); max-width: 406px;
       background: var(--dark); border: 2.5px solid var(--ink); border-radius: 999px;
@@ -208,7 +184,6 @@
     .dock button {
       border: none; background: transparent; color: #D1D5DB; padding: 10px 6px;
       border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .dock button.active { background: var(--yellow); color: var(--ink); }
     .dock button.pop { animation: popBadge 0.36s ease; }
@@ -238,8 +213,8 @@
 
       <div class="pass">
         <div class="pass-top"><span>CHATPATA PASS</span><span>SACHIN, SURAT</span></div>
-        <div class="pass-h1">What’s the craving today?</div>
-        <div class="pass-sub">Combos, Burgers, Pizzas &amp; Jain / Upvas Specials</div>
+        <div class="pass-h1">Khao-Piyo-Aish Karo</div>
+        <div class="pass-sub">Full Menu • Combos, Burgers, Pizzas, Shakes &amp; Jain / Upvas</div>
         <div class="pass-chip">+GST</div>
       </div>
 
@@ -259,13 +234,13 @@
       </div>
 
       <div class="search-row">
-        <input id="q" class="search-inp" placeholder="Search combos, burgers, shakes..." />
+        <input id="q" class="search-inp" placeholder="Search all items, combos, shakes..." />
         <button id="jain-btn" class="jain-btn" onclick="toggleJain()">Jain</button>
       </div>
 
       <div class="panel">
         <div class="panel-head">
-          <h2 id="cat-h">Combos</h2>
+          <h2 id="cat-h">All Items</h2>
           <span class="sticker st-o" id="cnt-tag">0 items</span>
         </div>
         <div class="cats" id="cats"></div>
@@ -330,39 +305,106 @@
     const STORE_COORDS = [21.0865, 72.8825];
     const sb = (!SUPABASE_URL.startsWith("YOUR_")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    const CATS = ["Combos", "Burgers", "Fries", "Frankie", "Fast Special", "Starters", "Garlic Bread", "Sandwiches", "Grill Sandwich", "Pizzas 7\"", "Thanda Matlab", "Shakes", "Desserts", "Extras"];
+    const CATS = [
+      "All", "Combos", "Burgers", "Fries", "Frankie", "Fast Special",
+      "Starters", "Garlic Bread", "Sandwiches", "Grill Sandwich",
+      "Pizzas 7\"", "Thanda Matlab", "Shakes", "Desserts", "Extras"
+    ];
     const COLORS = ["#FF6B00", "#FFD23F", "#3B82F6", "#22C55E"];
     const ADDONS = [
-      { id: "meal", name: "Make It a Meal (Fries + Drink)", price: 79 },
-      { id: "dip", name: "Cheese / Mayo / Peri Peri Dip", price: 20 },
-      { id: "cheese", name: "Extra Cheese Slice", price: 20 }
-    ];
-    const MENU = [
-      { id: "c-mini", cat: "Combos", name: "Mini Meal", desc: "Chatpata Burger + Cold Drink", vars: [["Regular", 49], ["Cheese", 69]] },
-      { id: "c-best", cat: "Combos", name: "Best Seller", desc: "2 Chatpata Burgers", vars: [["Regular", 79], ["Cheese", 109]] },
-      { id: "c-value", cat: "Combos", name: "Best Value Meal", desc: "Burger + Fries + Cold Drink", vars: [["Regular", 109], ["Cheese", 129]] },
-      { id: "c-full", cat: "Combos", name: "Full Meal", desc: "Burger + Fries + Coffee/Coco/Lassi", vars: [["Regular", 149], ["Cheese", 169]] },
-      { id: "c-farali", cat: "Combos", name: "Farali Combo", jain: true, desc: "Sabudana Vada + Khichdi + Lassi", vars: [["Combo", 169]] },
-      { id: "c-pizza", cat: "Combos", name: "Pizza Combo", desc: "Tandoori Paneer Pizza + Garlic Bread + Drink", vars: [["Combo", 299]] },
-      { id: "bg-1", cat: "Burgers", name: "Chatpata Burger", desc: "Signature veg burger", vars: [["Regular", 45], ["Cheese", 59]] },
-      { id: "bg-2", cat: "Burgers", name: "Pure Jain Burger", jain: true, desc: "Jain burger", vars: [["Regular", 59], ["Cheese", 79]] },
-      { id: "bg-6", cat: "Burgers", name: "Cheese Lava Burger", jain: true, desc: "Molten cheese burger", vars: [["Regular", 99], ["Cheese", 119]] },
-      { id: "fr-1", cat: "Fries", name: "Salted Fries", desc: "Approx 100 gm", vars: [["Reg", 79], ["With Dip", 99], ["Cheese Loaded", 149]] },
-      { id: "fr-2", cat: "Fries", name: "Peri Peri Fries", desc: "Spicy fries", vars: [["Reg", 79], ["With Dip", 99], ["Cheese Loaded", 149]] },
-      { id: "fk-1", cat: "Frankie", name: "Veg / Jain Frankie", jain: true, desc: "Street wrap", vars: [["Reg", 79], ["Cheese", 99]] },
-      { id: "up-1", cat: "Fast Special", name: "Sabudana Vada", jain: true, desc: "100% Upvas Friendly", vars: [["4 Pcs", 69], ["6 Pcs", 99]] },
-      { id: "st-1", cat: "Starters", name: "Cheese Timepass", jain: true, desc: "Crunchy bites", vars: [["Regular", 69]] },
-      { id: "gb-1", cat: "Garlic Bread", name: "Cheese Garlic Bread (4 Pcs)", jain: true, desc: "Baked garlic bread", vars: [["4 Pcs", 149]] },
-      { id: "sw-1", cat: "Sandwiches", name: "Bread Butter", jain: true, desc: "Classic sandwich", vars: [["Reg", 49], ["Cheese", 79]] },
-      { id: "gs-3", cat: "Grill Sandwich", name: "Indori Cheese Grill", jain: true, desc: "Indori grill", vars: [["2 Bread", 119], ["3 Bread", 159]] },
-      { id: "pz-1", cat: "Pizzas 7\"", name: "Margherita Pizza (7\")", jain: true, desc: "Street style 7\"", vars: [["Say Cheese", 99], ["Double Cheese", 139]] },
-      { id: "tm-3", cat: "Thanda Matlab", name: "Cold Coco", jain: true, desc: "Chilled chocolate coco", vars: [["Regular", 69], ["With Ice Cream", 89]] },
-      { id: "sh-3", cat: "Shakes", name: "Oreo Shake", jain: true, desc: "Creamy shake", vars: [["Milk", 89], ["Thick", 99]] },
-      { id: "ds-1", cat: "Desserts", name: "Choco Lava", jain: true, desc: "Warm lava cake", vars: [["Regular", 69], ["With Ice Cream", 99]] },
-      { id: "ex-1", cat: "Extras", name: "Dips / Cheese Slice", desc: "₹20 each", vars: [["Extra", 20]] }
+      { id: "meal", name: "Make It a Meal (Salted Fries + Cold Drink)", price: 79 },
+      { id: "dip", name: "Cheese / Mayo / Peri Peri / Tandoori / Schezwan / Chatpata Dip", price: 20 },
+      { id: "extra", name: "Extra Veg Tikki / Cheese Slice", price: 20 }
     ];
 
-    let mode = "delivery", cat = "Combos", jainOnly = false, cart = [];
+    const MENU = [
+      // Combos (Page 1)
+      { id: "c-mini", cat: "Combos", name: "Mini Meal", desc: "Chatpata Burger + Cold Drink", vars: [["Regular", 49], ["Cheese", 69]] },
+      { id: "c-best", cat: "Combos", name: "Best Seller", desc: "2 Chatpata Burgers", vars: [["Regular", 79], ["Cheese", 109]] },
+      { id: "c-value", cat: "Combos", name: "Best Value Meal", desc: "Chatpata Burger + French Fries + Cold Drink", vars: [["Regular", 109], ["Cheese", 129]] },
+      { id: "c-full", cat: "Combos", name: "Full Meal", desc: "Chatpata Burger + French Fries + Cold Coffee / Cold Coco / Sp. Lassi", vars: [["Regular", 149], ["Cheese", 169]] },
+      { id: "c-thanda", cat: "Combos", name: "Kuch Thanda Ho Jaye", jain: true, desc: "2 Cold Coffee / 2 Cold Coco", vars: [["Regular", 119], ["With Ice Cream", 159]] },
+      { id: "c-mitha", cat: "Combos", name: "Kuch Mitha Ho Jaye", jain: true, desc: "2 Choco Lava / 2 Choco Brownie", vars: [["Regular", 119], ["With Ice Cream", 159]] },
+      { id: "c-fries", cat: "Combos", name: "Fries Combo", desc: "2 French Fries", vars: [["Regular", 139], ["With Dip", 179]] },
+      { id: "c-fduo", cat: "Combos", name: "Frankie Duo", desc: "2 Veg Frankies", vars: [["Regular", 139], ["Cheese", 179]] },
+      { id: "c-fcombo", cat: "Combos", name: "Frankie Combo", desc: "Crunchy Veg Frankie + French Fries + Cold Drink", vars: [["Regular", 149], ["Cheese", 169]] },
+      { id: "c-timepass", cat: "Combos", name: "Cheese Timepass Combo", jain: true, desc: "Cheese Timepass + French Fries + Cold Drink", vars: [["Combo", 149]] },
+      { id: "c-momo", cat: "Combos", name: "Momo Meal", desc: "Veg Kurkure Momos (6 Pcs) + French Fries + Cold Drink", vars: [["Combo", 169]] },
+      { id: "c-farali", cat: "Combos", name: "Farali Combo", jain: true, desc: "Sabudana Vada (4 Pcs) + Sabudana Khichdi + Sp. Lassi", vars: [["Combo", 169]] },
+      { id: "c-maharaja", cat: "Combos", name: "Maharaja Meal", desc: "Chatpata Burger + French Fries + Choco Brownie/Lava + Cheese Dip + Cold Drink", vars: [["Regular", 199], ["Cheese", 219]] },
+      { id: "c-buddy", cat: "Combos", name: "Buddy Meal", desc: "2 Chatpata Burgers + French Fries + Choco Brownie/Lava + 2 Cold Drinks", vars: [["Regular", 229], ["Cheese", 269]] },
+      { id: "c-sand", cat: "Combos", name: "Sandwich Combo", desc: "Indori Cheese Grill Sandwich (2 Bread) + French Fries + Cold Drink", vars: [["Combo", 199]] },
+      { id: "c-pizza", cat: "Combos", name: "Pizza Combo (Mini Party)", desc: "Tandoori Paneer Cheese Pizza + Cheese Garlic Bread (4 Pcs) + Cold Drink", vars: [["Combo", 299]] },
+
+      // Burgers (Page 2)
+      { id: "bg-1", cat: "Burgers", name: "Chatpata Burger", desc: "Signature veg burger", vars: [["Regular", 45], ["Cheese", 59]] },
+      { id: "bg-2", cat: "Burgers", name: "Pure Jain Burger", jain: true, desc: "Jain burger", vars: [["Regular", 59], ["Cheese", 79]] },
+      { id: "bg-3", cat: "Burgers", name: "Masaledar Burger", desc: "Schezwan / Peri Peri / Tandoori", vars: [["Regular", 59], ["Cheese", 79]] },
+      { id: "bg-4", cat: "Burgers", name: "Dabangg Cheese Burger", jain: true, desc: "1 Tikki + 2 Cheese Slices", vars: [["Cheese", 79]] },
+      { id: "bg-5", cat: "Burgers", name: "Gabbar Cheese Burger", jain: true, desc: "2 Tikki + 2 Cheese Slices", vars: [["Loaded", 99]] },
+      { id: "bg-6", cat: "Burgers", name: "Cheese Lava Burger", jain: true, desc: "Molten cheese burger", vars: [["Regular", 99], ["Cheese", 119]] },
+      { id: "bg-7", cat: "Burgers", name: "Paneer Pataka Burger", desc: "Spicy paneer burger", vars: [["Regular", 99], ["Cheese", 119]] },
+      { id: "bg-8", cat: "Burgers", name: "Paneer & Cheese Blast Burger", desc: "Loaded paneer & cheese", vars: [["Regular", 149], ["Cheese", 169]] },
+
+      // Fries
+      { id: "fr-1", cat: "Fries", name: "Salted Fries", desc: "Approx 100 gm", vars: [["Reg", 79], ["With Dip", 99], ["Cheese Loaded", 149]] },
+      { id: "fr-2", cat: "Fries", name: "Peri Peri Fries", desc: "Approx 100 gm", vars: [["Reg", 79], ["With Dip", 99], ["Cheese Loaded", 149]] },
+      { id: "fr-3", cat: "Fries", name: "Jain Banana Fries", jain: true, desc: "Crispy banana fries", vars: [["Reg", 99], ["With Dip", 119], ["Cheese Loaded", 199]] },
+      { id: "fr-4", cat: "Fries", name: "Junglee Cheese Loaded Fries", desc: "Loaded fries", vars: [["Cheese Loaded", 199]] },
+
+      // Frankie / Wrap
+      { id: "fk-1", cat: "Frankie", name: "Veg / Jain Frankie", jain: true, desc: "Street wrap", vars: [["Reg", 79], ["Cheese", 99]] },
+      { id: "fk-2", cat: "Frankie", name: "Paneer Pataka Frankie", desc: "Paneer roll", vars: [["Reg", 129], ["Cheese", 149]] },
+      { id: "fk-3", cat: "Frankie", name: "Cheese Lava Frankie", jain: true, desc: "Cheese lava roll", vars: [["Reg", 129], ["Cheese", 149]] },
+
+      // Fast Special
+      { id: "up-1", cat: "Fast Special", name: "Sabudana Vada", jain: true, desc: "100% Upvas Friendly", vars: [["4 Pcs", 69], ["6 Pcs", 99]] },
+      { id: "up-2", cat: "Fast Special", name: "Sabudana Khichdi", jain: true, desc: "100% Upvas Friendly", vars: [["Regular", 69]] },
+      { id: "up-3", cat: "Fast Special", name: "Farali Fries / Jain Banana Fries", jain: true, desc: "100% Upvas Friendly", vars: [["Reg", 79], ["Jain", 99]] },
+
+      // Starters & Garlic Bread
+      { id: "st-1", cat: "Starters", name: "Cheese Timepass", jain: true, desc: "Crunchy bites", vars: [["Regular", 69]] },
+      { id: "st-2", cat: "Starters", name: "Cheese Biscuit Pie", jain: true, desc: "Baked pies", vars: [["6 Pcs", 99], ["10 Pcs", 149]] },
+      { id: "st-3", cat: "Starters", name: "Veg Kurkure Momos", desc: "Crispy momos", vars: [["6 Pcs", 99], ["10 Pcs", 149]] },
+      { id: "gb-1", cat: "Garlic Bread", name: "Cheese Garlic / Chilli Bread (4 Pcs)", jain: true, desc: "4 Pcs", vars: [["4 Pcs", 149]] },
+      { id: "gb-2", cat: "Garlic Bread", name: "Cheese Chatpata Garlic Bread", jain: true, desc: "Chatpata garlic bread", vars: [["Regular", 149]] },
+      { id: "gb-3", cat: "Garlic Bread", name: "Garlic Bread Platter (6 Pcs)", jain: true, desc: "6 Pcs", vars: [["6 Pcs", 199]] },
+
+      // Sandwiches & Grill Sandwich
+      { id: "sw-1", cat: "Sandwiches", name: "Bread Butter", jain: true, desc: "Classic sandwich", vars: [["Reg", 49], ["Cheese", 79]] },
+      { id: "sw-2", cat: "Sandwiches", name: "Bread Butter Jam / Chutney / Aloo", jain: true, desc: "Street sandwich", vars: [["Reg", 59], ["Cheese", 89]] },
+      { id: "sw-3", cat: "Sandwiches", name: "Bombay Veg Sandwich", jain: true, desc: "Bombay style", vars: [["Reg", 79], ["Cheese", 99]] },
+      { id: "gs-1", cat: "Grill Sandwich", name: "Chatpata Cheese Grill", desc: "Grilled sandwich", vars: [["2 Bread", 99], ["3 Bread", 149]] },
+      { id: "gs-2", cat: "Grill Sandwich", name: "Mumbaiya Cheese Grill Sandwich", desc: "Grilled sandwich", vars: [["2 Bread", 99], ["3 Bread", 149]] },
+      { id: "gs-3", cat: "Grill Sandwich", name: "Indori Cheese Grill Sandwich", jain: true, desc: "Indori grill", vars: [["2 Bread", 119], ["3 Bread", 159]] },
+      { id: "gs-4", cat: "Grill Sandwich", name: "Italian Cheese Grill Sandwich", jain: true, desc: "Italian grill", vars: [["2 Bread", 119], ["3 Bread", 159]] },
+      { id: "gs-5", cat: "Grill Sandwich", name: "Melting Cheese Sandwich", jain: true, desc: "Extra cheesy", vars: [["2 Bread", 149], ["3 Bread", 199]] },
+
+      // Street Style Cheesy Pizzas 7"
+      { id: "pz-1", cat: "Pizzas 7\"", name: "Margherita Pizza (7\")", jain: true, desc: "Street style 7\"", vars: [["Say Cheese", 99], ["Double Cheese", 139]] },
+      { id: "pz-2", cat: "Pizzas 7\"", name: "Farmhouse Pizza (7\")", jain: true, desc: "Street style 7\"", vars: [["Say Cheese", 119], ["Double Cheese", 159]] },
+      { id: "pz-3", cat: "Pizzas 7\"", name: "Chatpata Cheese Pizza (7\")", desc: "Street style 7\"", vars: [["Say Cheese", 129], ["Double Cheese", 169]] },
+      { id: "pz-4", cat: "Pizzas 7\"", name: "Tandoori Paneer Cheese Pizza (7\")", desc: "Street style 7\"", vars: [["Say Cheese", 149], ["Double Cheese", 189]] },
+      { id: "pz-5", cat: "Pizzas 7\"", name: "Peri Peri Paneer Cheese Pizza (7\")", desc: "Street style 7\"", vars: [["Say Cheese", 149], ["Double Cheese", 189]] },
+
+      // Thanda Matlab, Milkshake & Thickshake, Desserts, Extras
+      { id: "tm-1", cat: "Thanda Matlab", name: "Special Lassi", jain: true, desc: "Chilled lassi", vars: [["Without Ice Cream", 59], ["With Ice Cream", 79]] },
+      { id: "tm-2", cat: "Thanda Matlab", name: "Cold Coffee", jain: true, desc: "Chilled coffee", vars: [["Without Ice Cream", 69], ["With Ice Cream", 89]] },
+      { id: "tm-3", cat: "Thanda Matlab", name: "Cold Coco", jain: true, desc: "Surat coco", vars: [["Without Ice Cream", 69], ["With Ice Cream", 89]] },
+      { id: "tm-4", cat: "Thanda Matlab", name: "Choco Coco", jain: true, desc: "Choco Chips / Oreo / KitKat / Brownie", vars: [["Without Ice Cream", 79], ["With Ice Cream", 99]] },
+      { id: "sh-1", cat: "Shakes", name: "Strawberry / Mango Shake", jain: true, desc: "Shake", vars: [["Milk Shake", 69], ["Thick Shake", 89]] },
+      { id: "sh-2", cat: "Shakes", name: "Chocolate Shake", jain: true, desc: "Shake", vars: [["Milk Shake", 79], ["Thick Shake", 99]] },
+      { id: "sh-3", cat: "Shakes", name: "Oreo Shake", jain: true, desc: "Shake", vars: [["Milk Shake", 89], ["Thick Shake", 99]] },
+      { id: "sh-4", cat: "Shakes", name: "KitKat / Nutella / Brownie Shake", jain: true, desc: "Shake", vars: [["Milk Shake", 99], ["Thick Shake", 119]] },
+      { id: "sh-5", cat: "Shakes", name: "Kaju Anjeer Shake", jain: true, desc: "Shake", vars: [["Milk Shake", 99], ["Thick Shake", 119]] },
+      { id: "ds-1", cat: "Desserts", name: "Choco Lava", jain: true, desc: "Warm lava cake", vars: [["Without Ice Cream", 69], ["With Ice Cream", 99]] },
+      { id: "ds-2", cat: "Desserts", name: "Choco Brownie", jain: true, desc: "Fudgy brownie", vars: [["Without Ice Cream", 69], ["With Ice Cream", 99]] },
+      { id: "ds-3", cat: "Desserts", name: "Loaded Brownie", jain: true, desc: "Choco Chips / Oreo / KitKat / Nutella", vars: [["Without Ice Cream", 119], ["With Ice Cream", 149]] },
+      { id: "ex-1", cat: "Extras", name: "Cheese / Mayo / Peri Peri / Tandoori / Schezwan / Chatpata Dip", desc: "Extra ka extra lagega", vars: [["Dip", 20]] },
+      { id: "ex-2", cat: "Extras", name: "Veg Tikki / Cheese Slice", desc: "Extra ka extra lagega", vars: [["Extra", 20]] }
+    ];
+
+    let mode = "delivery", cat = "All", jainOnly = false, cart = [];
     let cur = null, vIdx = 0, addSet = new Set(), qty = 1, gps = null;
     let map = null, riderPin = null;
 
@@ -387,13 +429,16 @@
 
     function renderCats() {
       document.getElementById("cats").innerHTML = CATS.map(c =>
-        `<button class="cat ${c === cat ? "active" : ""}" onclick="cat='${c}';document.getElementById('cat-h').textContent=cat;renderCats();renderMenu();">${c}</button>`
+        `<button class="cat ${c === cat ? "active" : ""}" onclick="cat='${c}';document.getElementById('cat-h').textContent=c==='All'?'All Items':c;renderCats();renderMenu();">${c}</button>`
       ).join("");
     }
 
     function renderMenu() {
       const q = document.getElementById("q").value.trim().toLowerCase();
-      const list = MENU.filter(i => (!q && i.cat === cat || q && (i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q))) && (!jainOnly || i.jain));
+      const list = MENU.filter(i =>
+        (q ? (i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q)) : (cat === "All" || i.cat === cat))
+        && (!jainOnly || i.jain)
+      );
       document.getElementById("cnt-tag").textContent = `${list.length} items`;
       document.getElementById("rows").innerHTML = list.map((i, idx) => `
         <div class="row" onclick="openDet('${i.id}')">
@@ -435,10 +480,8 @@
 
     function flyPill(label) {
       const el = document.createElement("div");
-      el.className = "fly-pill";
-      el.textContent = label;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 650);
+      el.className = "fly-pill"; el.textContent = label;
+      document.body.appendChild(el); setTimeout(() => el.remove(), 650);
     }
 
     function addCart() {
@@ -446,10 +489,7 @@
       const ex = [...addSet].map(id => ADDONS.find(a => a.id === id));
       const unit = v[1] + ex.reduce((s, a) => s + a.price, 0);
       cart.push({ name: cur.name, variant: v[0], addons: ex.map(a => a.name), price: unit, qty, ready: false });
-      flyPill(`+${qty} ${cur.name}`);
-      updateBalance(true);
-      toast(`Added ${cur.name}`);
-      switchScreen("home");
+      flyPill(`+${qty} ${cur.name}`); updateBalance(true); toast(`Added ${cur.name}`); switchScreen("home");
     }
 
     function updateBalance(animate = true) {
@@ -461,9 +501,7 @@
       document.getElementById("free-tag").textContent = sub >= 300 ? "Free Delivery Unlocked!" : `₹${Math.max(0, 300 - sub)} away from Free`;
       if (animate) {
         const dockCart = document.getElementById("dock-cart");
-        dockCart.classList.remove("pop");
-        void dockCart.offsetWidth;
-        dockCart.classList.add("pop");
+        dockCart.classList.remove("pop"); void dockCart.offsetWidth; dockCart.classList.add("pop");
       }
     }
 
