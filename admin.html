@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatpata Sachin — Order Management (KDS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #FF6B00;
+      --primary-soft: #FFF2E8;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #16A34A;
+      --green-soft: #ECFDF5;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 800;
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .status-pill {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: var(--green-soft); color: var(--green);
+    }
+    .tabs {
+      display: flex; gap: 8px; padding: 14px 20px 0; overflow-x: auto;
+    }
+    .tab {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 13px;
+      cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px;
+    }
+    .tab.active { background: #111827; color: #fff; border-color: #111827; }
+    .count-badge {
+      background: rgba(255,255,255,0.18); padding: 2px 7px; border-radius: 999px; font-size: 11px;
+    }
+    .tab:not(.active) .count-badge { background: var(--bg); color: var(--text); }
+    .grid {
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .order-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+    }
+    .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .order-no { font-size: 16px; font-weight: 800; }
+    .mode-tag {
+      font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .mode-delivery { background: var(--primary-soft); color: var(--primary); }
+    .mode-takeaway { background: var(--blue-soft); color: var(--blue); }
+    .mode-dine_in { background: var(--green-soft); color: var(--green); }
+    .meta { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .items-box {
+      border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border);
+      padding: 10px 0; display: flex; flex-direction: column; gap: 8px;
+    }
+    .dish-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; cursor: pointer;
+    }
+    .dish-left { display: flex; align-items: center; gap: 8px; }
+    .dish-left input { width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+    .dish-done { text-decoration: line-through; color: var(--muted); }
+    .finance { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+    .finance strong { color: var(--text); font-size: 14px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      flex: 1; border: none; border-radius: 10px; padding: 10px 12px;
+      font-weight: 800; font-size: 12.5px; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-dark { background: #111827; color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-ghost { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--muted);
+      background: var(--card); border-radius: 16px; border: 1px solid var(--border);
+    }
+    .banner {
+      margin: 14px 20px 0; padding: 10px 14px; border-radius: 12px;
+      background: #FEF3C7; color: #92400E; font-size: 12.5px; font-weight: 600; display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-dot">CS</div>
+      <div>
+        <h1>Chatpata Sachin — Orders & KDS</h1>
+        <p>Live Kitchen Board • Delivery, Takeaway & Dine-In</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="status-pill" id="rt-status">Connecting…</span>
+      <button class="pill-btn active" data-mode="all" onclick="setModeFilter('all')">All</button>
+      <button class="pill-btn" data-mode="delivery" onclick="setModeFilter('delivery')">Delivery</button>
+      <button class="pill-btn" data-mode="takeaway" onclick="setModeFilter('takeaway')">Takeaway</button>
+      <button class="pill-btn" data-mode="dine_in" onclick="setModeFilter('dine_in')">Dine-In</button>
+      <button class="pill-btn" onclick="insertDemoOrder()">+ Test Order</button>
+    </div>
+  </header>
+
+  <div class="banner" id="config-banner">
+    Demo mode active: replace <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> in <code>admin.html</code> to sync live with your database.
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <main class="grid" id="orders-grid"></main>
+
+  <script>
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const isConfigured = !SUPABASE_URL.startsWith("YOUR_");
+
+    const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const TABS = [
+      { id: "waiting_confirmation", label: "Waiting for Confirmation" },
+      { id: "preparing", label: "Preparing" },
+      { id: "ready_to_collect", label: "Ready to Collect / Dispatch" },
+      { id: "completed", label: "Completed" }
+    ];
+
+    let activeTab = "waiting_confirmation";
+    let modeFilter = "all";
+    let orders = [];
+
+    const DEMO_ORDERS = [
+      {
+        id: "demo-1",
+        order_no: "CHP-2041",
+        order_mode: "delivery",
+        table_no: null,
+        customer_name: "Rohan Patel",
+        customer_phone: "9825000001",
+        address_text: "Near Sachin GIDC Gate 2, Surat",
+        customer_lat: 21.087,
+        customer_lng: 72.882,
+        items: [
+          { name: "Best Value Meal", variant: "Cheese", qty: 1, price: 129, ready: false },
+          { name: "Cold Coco", variant: "With Ice Cream", qty: 1, price: 89, ready: false }
+        ],
+        total: 218,
+        payment_method: "cash",
+        cash_collected: 0,
+        change_returned: 0,
+        rider_reached_store: false,
+        status: "waiting_confirmation",
+        created_at: new Date().toISOString()
+      },
+      {
+        id: "demo-2",
+        order_no: "CHP-2042",
+        order_mode: "dine_in",
+        table_no: "T-04",
+        customer_name: "Meera Shah",
+        customer_phone: "9825000002",
+        address_text: "Dine-In Table T-04",
+        items: [
+          { name: "Margherita Pizza (7\")", variant: "Double Cheese", qty: 1, price: 139, ready: true }
+        ],
+        total: 139,
+        payment_method: "upi_qr",
+        cash_collected: 0,
+        change_returned: 0,
+        rider_reached_store: false,
+        status: "preparing",
+        created_at: new Date().toISOString()
+      }
+    ];
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = 740;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+      } catch (_) {}
+    }
+
+    async function loadOrders() {
+      if (!isConfigured) {
+        document.getElementById("config-banner").style.display = "block";
+        document.getElementById("rt-status").textContent = "Demo Mode";
+        orders = [...DEMO_ORDERS];
+        render();
+        return;
+      }
+      const { data, error } = await sb
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) {
+        orders = data;
+        render();
+      }
+      subscribeRealtime();
+    }
+
+    function subscribeRealtime() {
+      if (!sb) return;
+      sb.channel("chatpata-kds-orders")
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
+          if (payload.eventType === "INSERT") {
+            orders.unshift(payload.new);
+            playChime();
+          } else if (payload.eventType === "UPDATE") {
+            orders = orders.map(o => o.id === payload.new.id ? payload.new : o);
+          } else if (payload.eventType === "DELETE") {
+            orders = orders.filter(o => o.id !== payload.old.id);
+          }
+          render();
+        })
+        .subscribe((status) => {
+          const el = document.getElementById("rt-status");
+          el.textContent = status === "SUBSCRIBED" ? "● Live Sync" : status;
+        });
+    }
+
+    function setModeFilter(mode) {
+      modeFilter = mode;
+      document.querySelectorAll(".pill-btn[data-mode]").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+      render();
+    }
+
+    async function toggleDishReady(orderId, dishIdx) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      const items = structuredClone(order.items || []);
+      items[dishIdx].ready = !items[dishIdx].ready;
+
+      if (!isConfigured) {
+        order.items = items;
+        render();
+        return;
+      }
+      await sb.from("orders").update({ items }).eq("id", orderId);
+    }
+
+    async function setOrderStatus(orderId, nextStatus) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const patch = { status: nextStatus };
+      if (nextStatus === "ready_to_collect") {
+        patch.items = (order.items || []).map(i => ({ ...i, ready: true }));
+      }
+
+      if (!isConfigured) {
+        Object.assign(order, patch);
+        render();
+        return;
+      }
+      await sb.from("orders").update(patch).eq("id", orderId);
+    }
+
+    function insertDemoOrder() {
+      const n = Math.floor(2050 + Math.random() * 900);
+      const demo = {
+        id: "demo-" + Date.now(),
+        order_no: "CHP-" + n,
+        order_mode: "delivery",
+        customer_name: "Test Customer",
+        customer_phone: "9825000099",
+        address_text: "Sachin Main Road, Surat",
+        items: [
+          { name: "Chatpata Burger", variant: "Cheese", qty: 2, price: 59, ready: false },
+          { name: "Peri Peri Fries", variant: "Regular", qty: 1, price: 79, ready: false }
+        ],
+        total: 197,
+        payment_method: "cash",
+        cash_collected: 0,
+        change_returned: 0,
+        rider_reached_store: false,
+        status: "waiting_confirmation",
+        created_at: new Date().toISOString()
+      };
+      orders.unshift(demo);
+      playChime();
+      activeTab = "waiting_confirmation";
+      render();
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("tabs");
+      wrap.innerHTML = TABS.map(t => {
+        const count = orders.filter(o =>
+          (modeFilter === "all" || o.order_mode === modeFilter) &&
+          (t.id === "ready_to_collect"
+            ? ["ready_to_collect", "out_for_delivery"].includes(o.status)
+            : o.status === t.id)
+        ).length;
+        return `
+          <button class="tab ${activeTab === t.id ? "active" : ""}" onclick="activeTab='${t.id}'; render();">
+            <span>${t.label}</span>
+            <span class="count-badge">${count}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      renderTabs();
+      const grid = document.getElementById("orders-grid");
+      const filtered = orders.filter(o => {
+        const modeOk = modeFilter === "all" || o.order_mode === modeFilter;
+        const tabOk = activeTab === "ready_to_collect"
+          ? ["ready_to_collect", "out_for_delivery"].includes(o.status)
+          : o.status === activeTab;
+        return modeOk && tabOk;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">No orders in this tab right now.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(o => {
+        const items = o.items || [];
+        const allReady = items.length > 0 && items.every(i => i.ready);
+        const modeLabel = o.order_mode === "dine_in" ? `Dine-In (${o.table_no || "-"})` : o.order_mode;
+
+        let actionButtons = "";
+        if (o.status === "waiting_confirmation") {
+          actionButtons = `
+            <button class="btn btn-primary" onclick="setOrderStatus('${o.id}', 'preparing')">Accept & Prepare</button>
+            <button class="btn btn-ghost" onclick="setOrderStatus('${o.id}', 'cancelled')">Reject</button>
+          `;
+        } else if (o.status === "preparing") {
+          actionButtons = `
+            <button class="btn btn-green" onclick="setOrderStatus('${o.id}', 'ready_to_collect')">
+              ${allReady ? "Confirm Order Ready & Alert" : "Mark Whole Order Ready"}
+            </button>
+          `;
+        } else if (o.status === "ready_to_collect") {
+          actionButtons = o.order_mode === "delivery"
+            ? `<button class="btn btn-dark" disabled>Waiting for Rider Pickup</button>`
+            : `<button class="btn btn-green" onclick="setOrderStatus('${o.id}', 'completed')">Handed Over / Complete</button>`;
+        } else if (o.status === "out_for_delivery") {
+          actionButtons = `
+            <button class="btn btn-dark" onclick="setOrderStatus('${o.id}', 'completed')">Mark Delivered & Done</button>
+          `;
+        }
+
+        return `
+          <article class="order-card">
+            <div class="order-top">
+              <div>
+                <div class="order-no">#${o.order_no}</div>
+                <div class="meta"><strong>${o.customer_name}</strong> • ${o.customer_phone}</div>
+              </div>
+              <span class="mode-tag mode-${o.order_mode}">${modeLabel}</span>
+            </div>
+            <div class="meta">📍 ${o.address_text || "Pickup / Counter"}</div>
+            <div class="items-box">
+              ${items.map((item, idx) => `
+                <label class="dish-row" onclick="event.preventDefault(); toggleDishReady('${o.id}', ${idx});">
+                  <span class="dish-left">
+                    <input type="checkbox" ${item.ready ? "checked" : ""} />
+                    <span class="${item.ready ? "dish-done" : ""}">${item.qty}× ${item.name} (${item.variant})</span>
+                  </span>
+                  <span>₹${item.price * item.qty}</span>
+                </label>
+              `).join("")}
+            </div>
+            <div class="finance">
+              <span>Status: <strong>${o.status.replaceAll("_", " ")}</strong></span>
+              <span>Total: <strong>₹${Number(o.total || 0).toFixed(0)}</strong></span>
+            </div>
+            ${o.order_mode === "delivery" ? `
+              <div class="finance">
+                <span>Rider Store Check: ${o.rider_reached_store ? "✓ Reached" : "Pending"}</span>
+                <span>Cash Return: ₹${Number(o.change_returned || 0).toFixed(0)}</span>
+              </div>
+            ` : ""}
+            <div class="actions">${actionButtons}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>
