@@ -296,4 +296,177 @@
 
     function toggleAddon(id) { addons.has(id) ? addons.delete(id) : addons.add(id); renderDetail(); }
     function changeQty(d) { qty = Math.max(1, qty + d); renderDetail(); }
-    function closeDetail() { document.
+    function closeDetail() { document.getElementById("bottom-nav").style.display = "flex"; switchScreen("home"); }
+
+    function addToCart() {
+      const v = currentItem.variants[varIdx];
+      const exList = [...addons].map(id => EXTRAS.find(e => e.id === id));
+      const unitPrice = v.price + exList.reduce((s, e) => s + e.price, 0);
+      cart.push({ name: currentItem.name, variant: v.label, addons: exList.map(e => e.name), price: unitPrice, qty, ready: false });
+      updateBadge();
+      toast(`Added ${currentItem.name}`);
+      closeDetail();
+    }
+
+    function updateBadge() {
+      const c = cart.reduce((s, i) => s + i.qty, 0);
+      const b = document.getElementById("cart-badge");
+      b.textContent = c;
+      b.style.display = c > 0 ? "grid" : "none";
+    }
+
+    function detectGPS() {
+      if (!navigator.geolocation) return toast("GPS not supported");
+      toast("Detecting location…");
+      navigator.geolocation.getCurrentPosition(pos => {
+        gpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        const inp = document.getElementById("cust-address");
+        if (inp && !inp.value) inp.value = `GPS: ${gpsCoords.lat.toFixed(5)}, ${gpsCoords.lng.toFixed(5)}`;
+        document.getElementById("gps-status-label").textContent = "GPS location pinned ✓";
+        toast("Location pinned!");
+      }, () => toast("Allow GPS permission or type address"));
+    }
+
+    function renderCart() {
+      const wrap = document.getElementById("cart-body");
+      if (!cart.length) {
+        wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Cart is empty. Add items from Menu.</div>`;
+        return;
+      }
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const deliveryFee = (orderMode === "delivery" && subtotal < FREE_DELIVERY_MIN) ? DELIVERY_FEE : 0;
+      const total = subtotal + deliveryFee;
+
+      wrap.innerHTML = `
+        <div class="card">
+          ${cart.map((i, idx) => `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;">
+            <span>${i.qty}× ${i.name} (${i.variant})</span>
+            <strong>₹${i.price * i.qty} <button onclick="cart.splice(${idx},1);updateBadge();renderCart();" style="border:none;background:none;color:red;cursor:pointer;">✕</button></strong>
+          </div>`).join("")}
+        </div>
+        <div class="card">
+          <input id="cust-name" class="input-field" placeholder="Your Name *" />
+          <input id="cust-phone" class="input-field" placeholder="Mobile / WhatsApp Number *" />
+          ${orderMode === "dine_in" ? `<input id="table-no" class="input-field" placeholder="Table Number (e.g. T-04) *" />` : ""}
+          ${orderMode === "delivery" ? `
+            <button class="btn-gps" onclick="detectGPS()">📍 Detect My Current GPS Location</button>
+            <input id="cust-address" class="input-field" placeholder="Address / Landmark in Sachin *" />
+          ` : ""}
+          <select id="pay-method" class="input-field">
+            <option value="cash">Cash on Delivery / Counter</option>
+            <option value="upi_qr">UPI / QR Payment</option>
+          </select>
+          <div style="display:flex;justify-content:space-between;font-weight:800;margin:8px 0 12px;">
+            <span>Total (Delivery Fee ₹${deliveryFee})</span><span>₹${total}</span>
+          </div>
+          <button class="primary-cta" onclick="placeOrder(${subtotal}, ${deliveryFee}, ${total})">Place Order — ₹${total}</button>
+        </div>
+      `;
+    }
+
+    async function placeOrder(subtotal, deliveryFee, total) {
+      const name = document.getElementById("cust-name").value.trim();
+      const phone = document.getElementById("cust-phone").value.trim();
+      const address = document.getElementById("cust-address")?.value.trim() || orderMode.toUpperCase();
+      const tableNo = document.getElementById("table-no")?.value.trim() || null;
+      const payMethod = document.getElementById("pay-method").value;
+      if (!name || !phone) return toast("Enter name and phone");
+
+      const orderNo = "CHP-" + Math.floor(1000 + Math.random() * 9000);
+      const payload = {
+        order_no: orderNo,
+        order_mode: orderMode,
+        table_no: tableNo,
+        customer_name: name,
+        customer_phone: phone,
+        address_text: address,
+        customer_lat: gpsCoords?.lat ?? null,
+        customer_lng: gpsCoords?.lng ?? null,
+        items: cart,
+        subtotal,
+        delivery_fee: deliveryFee,
+        total,
+        payment_method: payMethod,
+        status: "waiting_confirmation"
+      };
+
+      if (!sb) {
+        toast("Add Supabase keys for live sync");
+        renderOrderTrack(payload);
+        switchScreen("track");
+        return;
+      }
+
+      const { data, error } = await sb.from("orders").insert(payload).select().single();
+      if (error) return toast("Order failed: " + error.message);
+
+      activeOrderId = data.id;
+      localStorage.setItem("chatpata_active_order_id", activeOrderId);
+      cart = [];
+      updateBadge();
+      subscribeToOrder(activeOrderId);
+      renderOrderTrack(data);
+      switchScreen("track");
+      toast("Order sent to Chatpata Sachin!");
+    }
+
+    function subscribeToOrder(orderId) {
+      if (!sb) return;
+      sb.from("orders").select("*").eq("id", orderId).single().then(({ data }) => {
+        if (data) renderOrderTrack(data);
+      });
+      sb.channel("order-" + orderId)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders", filter: `id=eq.${orderId}` }, ({ new: o }) => {
+          toast(`Order update: ${o.status.replaceAll("_", " ")}`);
+          renderOrderTrack(o);
+        })
+        .subscribe();
+    }
+
+    function renderOrderTrack(o) {
+      document.getElementById("track-order-no").textContent = `#${o.order_no}`;
+      document.getElementById("track-status").textContent = o.status.replaceAll("_", " ");
+      document.getElementById("track-dishes").textContent = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ");
+
+      const mapEl = document.getElementById("live-map");
+      if (o.order_mode === "delivery") {
+        mapEl.style.display = "block";
+        if (!mapInstance) {
+          mapInstance = L.map("live-map").setView(STORE_COORDS, 14);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
+          L.marker(STORE_COORDS).addTo(mapInstance).bindPopup("Chatpata Sachin");
+        }
+        setTimeout(() => mapInstance.invalidateSize(), 150);
+        if (o.customer_lat && o.customer_lng) {
+          L.marker([o.customer_lat, o.customer_lng]).addTo(mapInstance).bindPopup("Your Location");
+        }
+        if (o.rider_lat && o.rider_lng) {
+          const rPos = [o.rider_lat, o.rider_lng];
+          if (!riderMarker) riderMarker = L.marker(rPos).addTo(mapInstance).bindPopup("Rider");
+          else riderMarker.setLatLng(rPos);
+          mapInstance.panTo(rPos);
+        }
+      } else {
+        mapEl.style.display = "none";
+      }
+    }
+
+    function switchScreen(name, hideNav = false) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + name).classList.add("active");
+      document.getElementById("bottom-nav").style.display = hideNav ? "none" : "flex";
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.screen === name));
+      if (name === "cart") renderCart();
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    init();
+  </script>
+</body>
+</html>
