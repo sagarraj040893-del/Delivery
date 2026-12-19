@@ -28,7 +28,7 @@
     .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 14px 0; background: var(--surface); padding: 4px; border-radius: 14px; border: 1px solid var(--line); }
     .seg button { border: none; background: transparent; padding: 9px; border-radius: 10px; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
     .seg button.active { background: var(--amber); color: #fff; }
-    .map-stage { position: relative; margin: 12px 14px 0; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 12px 28px rgba(15,23,42,0.08); background: #E5E7EB; }
+    .map-stage { position: relative; margin: 12px 14px 0; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 12px 28px rgba(15,23,42,0.08); background: repeating-linear-gradient(0deg, #FBF4E4 0 28px, #F3E9D2 28px 29px), repeating-linear-gradient(90deg, #FBF4E4 0 28px, #F3E9D2 28px 29px); }
     #rider-map { width: 100%; height: 310px; z-index: 1; }
     .map-controls { position: absolute; top: 10px; right: 10px; z-index: 10; display: flex; flex-direction: column; gap: 6px; }
     .map-pill { border: none; background: rgba(255,255,255,0.95); color: var(--ink); font-family: inherit; font-size: 11px; font-weight: 800; padding: 7px 10px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); cursor: pointer; }
@@ -106,9 +106,8 @@
     const HISTORY_CACHE_KEY = "chatpata_rider_history_v1";
 
     const TILE_PROVIDERS = [
-      { url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", opts: { subdomains: "abcd", maxZoom: 19, attribution: "&copy; CARTO" } },
-      { url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", opts: { subdomains: "abcd", maxZoom: 19, attribution: "&copy; CARTO" } },
-      { url: "https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png", opts: { maxZoom: 18, attribution: "&copy; Wikimedia" } }
+      { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", opts: { maxZoom: 19, attribution: "&copy; Esri" } },
+      { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", opts: { maxZoom: 19, attribution: "&copy; OpenStreetMap" } }
     ];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -175,12 +174,13 @@
     function applyTiles(idx) {
       if (!map) return;
       if (tileLayer) map.removeLayer(tileLayer);
-      const p = TILE_PROVIDERS[idx % TILE_PROVIDERS.length];
+      const p = TILE_PROVIDERS[idx];
+      if (!p) return; // Clean vector canvas grid stays visible if external tiles fail
       tileErrors = 0;
       tileLayer = L.tileLayer(p.url, p.opts).addTo(map);
       tileLayer.on("tileerror", () => {
         tileErrors += 1;
-        if (tileErrors >= 4 && tileIdx < TILE_PROVIDERS.length - 1) {
+        if (tileErrors >= 4) {
           tileIdx += 1;
           applyTiles(tileIdx);
         }
@@ -269,7 +269,7 @@
       syncRiderTracking();
 
       if (rtChannel) sb.removeChannel(rtChannel);
-      rtChannel = sb.channel("rider-dispatch-v3")
+      rtChannel = sb.channel("rider-dispatch-v4")
         .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
           const row = payload.new;
           if (!row || row.order_mode !== "delivery") return;
