@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#FF6B00" />
-  <title>Chatpata Sachin — Pouch UI Ordering</title>
+  <title>Chatpata Sachin — Kinetic Ordering</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,19 +15,18 @@
     :root {
       --paper: #F4EFE6;
       --ink: #0F0F10;
-      --card-dark: #161618;
-      --card-light: #FFFFFF;
+      --dark: #151518;
+      --dark-2: #202026;
       --orange: #FF6B00;
       --yellow: #FFD23F;
       --blue: #3B82F6;
       --green: #22C55E;
       --muted: #6B7280;
-      --line: #1E1E22;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background: #121214;
+      background: #0D0D10;
       color: var(--ink);
       display: flex;
       justify-content: center;
@@ -43,150 +42,188 @@
       flex-direction: column;
       overflow-x: hidden;
     }
-    .screen { display: none; flex: 1; flex-direction: column; padding-bottom: 88px; }
-    .screen.active { display: flex; }
+    .screen { display: none; flex: 1; flex-direction: column; padding-bottom: 96px; }
+    .screen.active { display: flex; animation: screenIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
-    /* Top Bar */
-    .topbar {
-      padding: 14px 16px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .brand-mark { font-size: 16px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+    @keyframes shimmer {
+      0% { transform: translateX(-140%) skewX(-18deg); }
+      100% { transform: translateX(260%) skewX(-18deg); }
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(255, 107, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0); }
+    }
+    @keyframes popBadge {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.28) rotate(-4deg); }
+      100% { transform: scale(1); }
+    }
+    @keyframes floatPill {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 0; transform: translate(120px, 320px) scale(0.35); }
+    }
+
+    .topbar { padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
     .sticker {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      padding: 4px 9px;
-      border-radius: 6px;
-      border: 2px solid var(--ink);
-      transform: rotate(-2deg);
+      display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase;
+      padding: 4px 9px; border-radius: 7px; border: 2px solid var(--ink);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .sticker-yellow { background: var(--yellow); color: var(--ink); }
-    .sticker-blue { background: var(--blue); color: #fff; transform: rotate(2deg); }
-    .sticker-orange { background: var(--orange); color: #fff; }
+    .sticker:hover { transform: rotate(-4deg) scale(1.05); }
+    .st-y { background: var(--yellow); transform: rotate(-2deg); }
+    .st-b { background: var(--blue); color: #fff; transform: rotate(2deg); }
+    .st-o { background: var(--orange); color: #fff; }
 
-    /* Hero Pass Card (Center reference vibe) */
-    .pass-card {
-      margin: 4px 16px 14px;
-      background: linear-gradient(135deg, #FF7A00 0%, #FF5500 100%);
+    /* Pass Card with Foil Shimmer */
+    .pass {
+      margin: 6px 16px 14px;
+      background: linear-gradient(135deg, #FF851B 0%, #FF5500 100%);
       color: #fff;
       border: 3px solid var(--ink);
       border-radius: 22px;
-      padding: 16px;
-      box-shadow: 5px 5px 0 var(--ink);
+      padding: 18px;
+      box-shadow: 6px 6px 0 var(--ink);
       position: relative;
+      overflow: hidden;
     }
-    .pass-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: 0.8px; }
-    .pass-title { font-size: 24px; font-weight: 800; margin-top: 12px; letter-spacing: -0.5px; }
-    .pass-sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
-    .pass-chip {
+    .pass::after {
+      content: "";
       position: absolute;
-      right: 16px;
-      bottom: 16px;
-      background: rgba(255,255,255,0.22);
-      border: 2px solid var(--ink);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 10px;
-      font-weight: 800;
+      top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: shimmer 4.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+    .pass-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; }
+    .pass-h1 { font-size: 24px; font-weight: 800; margin-top: 12px; letter-spacing: -0.5px; }
+    .pass-sub { font-size: 12px; opacity: 0.94; margin-top: 3px; }
+    .pass-chip {
+      position: absolute; right: 16px; bottom: 16px;
+      background: var(--yellow); color: var(--ink); border: 2px solid var(--ink);
+      border-radius: 8px; padding: 4px 8px; font-size: 10px; font-weight: 800;
     }
 
-    /* Balance & Progress */
-    .balance-box { margin: 0 16px 14px; }
-    .bal-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-    .bal-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .bal-num { font-size: 32px; font-weight: 800; letter-spacing: -1px; color: var(--ink); }
-    .meter { height: 10px; background: #DDD6C8; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .meter-fill { height: 100%; background: var(--orange); width: 0%; transition: width 0.25s ease; }
+    /* Balance Meter */
+    .bal { margin: 0 16px 14px; }
+    .bal-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .bal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+    .bal-num { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+    .meter { height: 11px; background: #DDD6C8; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .meter-bar { height: 100%; width: 0%; background: repeating-linear-gradient(45deg, var(--orange), var(--orange) 10px, #FF8E3C 10px, #FF8E3C 20px); transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-    /* Mode & Action Tiles (Left reference vibe) */
-    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px 12px; }
-    .mode-tile {
-      border: 2.5px solid var(--ink);
-      border-radius: 14px;
-      padding: 9px 6px;
-      background: var(--card-light);
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 3px 3px 0 var(--ink);
+    /* Modes & Search */
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px 12px; }
+    .mode-btn {
+      border: 2.5px solid var(--ink); border-radius: 14px; padding: 9px 6px;
+      background: #fff; font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s;
     }
-    .mode-tile.active { background: var(--yellow); transform: translate(-1px, -1px); }
+    .mode-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .mode-btn.active { background: var(--yellow); transform: translate(-1px, -1px); }
 
-    .controls-row { display: flex; gap: 8px; margin: 0 16px 12px; }
+    .search-row { display: flex; gap: 8px; margin: 0 16px 14px; }
     .search-inp {
       flex: 1; height: 42px; border-radius: 12px; border: 2.5px solid var(--ink);
       padding: 0 12px; font-family: inherit; font-size: 13px; background: #fff; outline: none;
     }
     .jain-btn {
-      padding: 0 12px; height: 42px; border-radius: 12px; border: 2.5px solid var(--ink);
-      background: #fff; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      padding: 0 13px; height: 42px; border-radius: 12px; border: 2.5px solid var(--ink);
+      background: #fff; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      transition: all 0.2s ease;
     }
     .jain-btn.active { background: var(--blue); color: #fff; }
 
-    /* Dark Spending/Menu Panel (Right reference vibe) */
-    .dark-panel {
-      margin: 0 16px;
-      background: var(--card-dark);
-      color: #fff;
-      border: 3px solid var(--ink);
-      border-radius: 24px;
-      padding: 16px;
-      box-shadow: 5px 5px 0 var(--ink);
+    /* Dark Menu Panel */
+    .panel {
+      margin: 0 16px; background: var(--dark); color: #fff;
+      border: 3px solid var(--ink); border-radius: 24px; padding: 16px;
+      box-shadow: 6px 6px 0 var(--ink);
     }
-    .dark-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .dark-head h2 { font-size: 18px; font-weight: 800; }
-    .cat-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
-    .cat-pills::-webkit-scrollbar { display: none; }
-    .cat-pill {
-      border: 1.5px solid #2F2F36; background: #212126; color: #E5E7EB;
-      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .panel-head h2 { font-size: 18px; font-weight: 800; }
+    .cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat {
+      border: 1.5px solid #2E2E36; background: var(--dark-2); color: #E5E7EB;
+      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; transition: all 0.15s ease;
     }
-    .cat-pill.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .cat.active { background: var(--orange); color: #fff; border-color: var(--orange); transform: scale(1.04); }
 
-    .menu-row {
+    .row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 11px 0; border-bottom: 1px solid #26262C; cursor: pointer;
+      padding: 12px 0; border-bottom: 1px solid #26262F; cursor: pointer;
+      transition: transform 0.16s ease;
     }
-    .menu-row:last-child { border-bottom: none; }
-    .dot-badge {
-      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-      font-size: 13px; font-weight: 800; color: var(--ink); flex-shrink: 0;
+    .row:last-child { border-bottom: none; }
+    .row:active { transform: scale(0.98); }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 11px; border: 2px solid var(--ink);
+      display: grid; place-items: center; font-size: 14px; font-weight: 800; color: var(--ink); flex-shrink: 0;
     }
-    .row-title { font-size: 13.5px; font-weight: 800; }
-    .row-sub { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
-    .row-price { font-size: 13.5px; font-weight: 800; color: var(--yellow); text-align: right; }
+    .row-t { font-size: 13.5px; font-weight: 800; }
+    .row-s { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
+    .row-p { font-size: 13.5px; font-weight: 800; color: var(--yellow); }
 
     /* Sub-screens */
     .sub-head { padding: 14px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 2.5px solid var(--ink); background: var(--paper); position: sticky; top: 0; z-index: 20; }
-    .back-btn { width: 36px; height: 36px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; font-weight: 800; cursor: pointer; }
-    .paper-card { margin: 14px 16px 0; background: #fff; border: 2.5px solid var(--ink); border-radius: 18px; padding: 14px; box-shadow: 4px 4px 0 var(--ink); }
+    .back { width: 36px; height: 36px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; font-weight: 800; cursor: pointer; }
+    .card { margin: 14px 16px 0; background: #fff; border: 2.5px solid var(--ink); border-radius: 18px; padding: 14px; box-shadow: 4px 4px 0 var(--ink); }
     .inp { width: 100%; height: 42px; border-radius: 10px; border: 2px solid var(--ink); padding: 0 12px; font-family: inherit; font-size: 13px; margin-bottom: 8px; background: var(--paper); }
-    .var-btn { border: 2px solid var(--ink); background: #fff; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; margin: 0 6px 6px 0; }
-    .var-btn.active { background: var(--yellow); }
-    .cta-btn { width: 100%; height: 46px; border-radius: 14px; border: 2.5px solid var(--ink); background: var(--orange); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
-    #live-map { height: 210px; border-radius: 14px; border: 2px solid var(--ink); margin-top: 10px; display: none; }
+    .var { border: 2px solid var(--ink); background: #fff; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; margin: 0 6px 6px 0; transition: transform 0.15s; }
+    .var.active { background: var(--yellow); transform: translateY(-1px); }
+    .cta {
+      width: 100%; height: 48px; border-radius: 14px; border: 2.5px solid var(--ink);
+      background: var(--orange); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
+      box-shadow: 4px 4px 0 var(--ink); transition: transform 0.14s ease;
+    }
+    .cta:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 
-    /* Bottom Dock */
+    /* Live Radar Stepper */
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+    .step { text-align: center; font-size: 10px; font-weight: 800; color: var(--muted); }
+    .step-dot {
+      width: 28px; height: 28px; margin: 0 auto 5px; border-radius: 50%;
+      border: 2px solid var(--ink); background: var(--paper); display: grid; place-items: center;
+    }
+    .step.done .step-dot { background: var(--green); color: #fff; }
+    .step.live .step-dot { background: var(--orange); color: #fff; animation: pulseRing 1.6s infinite; }
+    .step.live { color: var(--ink); }
+    #live-map { height: 210px; border-radius: 14px; border: 2px solid var(--ink); margin-top: 12px; display: none; }
+
+    /* Dock */
     .dock {
       position: fixed; bottom: 10px; width: calc(100% - 24px); max-width: 406px;
-      background: var(--card-dark); border: 2.5px solid var(--ink); border-radius: 999px;
+      background: var(--dark); border: 2.5px solid var(--ink); border-radius: 999px;
       padding: 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; z-index: 30;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35);
     }
     .dock button {
-      border: none; background: transparent; color: #D1D5DB; padding: 9px 6px;
+      border: none; background: transparent; color: #D1D5DB; padding: 10px 6px;
       border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .dock button.active { background: var(--yellow); color: var(--ink); }
+    .dock button.pop { animation: popBadge 0.36s ease; }
+
+    .fly-pill {
+      position: fixed; left: 50%; top: 50%; z-index: 120; pointer-events: none;
+      background: var(--orange); color: #fff; border: 2px solid var(--ink);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      animation: floatPill 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
     .toast {
-      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
-      background: var(--ink); color: #fff; border: 2px solid var(--yellow);
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      background: var(--dark); color: #fff; border: 2px solid var(--yellow);
       padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -195,100 +232,94 @@
   <div class="shell">
     <section id="screen-home" class="screen active">
       <header class="topbar">
-        <div class="brand-mark">CHATPATA • SACHIN</div>
-        <span class="sticker sticker-yellow">100% PURE VEG</span>
+        <div class="brand">CHATPATA • SACHIN</div>
+        <span class="sticker st-y">100% PURE VEG</span>
       </header>
 
-      <div class="pass-card">
-        <div class="pass-top">
-          <span>CHATPATA PASS</span>
-          <span>SACHIN, SURAT</span>
-        </div>
-        <div class="pass-title">What’s the craving today?</div>
+      <div class="pass">
+        <div class="pass-top"><span>CHATPATA PASS</span><span>SACHIN, SURAT</span></div>
+        <div class="pass-h1">What’s the craving today?</div>
         <div class="pass-sub">Combos, Burgers, Pizzas &amp; Jain / Upvas Specials</div>
         <div class="pass-chip">+GST</div>
       </div>
 
-      <div class="balance-box">
-        <div class="bal-label">Current Order Total</div>
+      <div class="bal">
+        <div class="bal-lbl">Order Pouch</div>
         <div class="bal-row">
           <div class="bal-num" id="bal-total">₹0</div>
-          <span class="sticker sticker-blue" id="free-ship-tag">₹300 for Free Delivery</span>
+          <span class="sticker st-b" id="free-tag">₹300 for Free Delivery</span>
         </div>
-        <div class="meter"><div class="meter-fill" id="ship-meter"></div></div>
+        <div class="meter"><div class="meter-bar" id="meter"></div></div>
       </div>
 
-      <div class="mode-grid">
-        <button class="mode-tile active" data-mode="delivery" onclick="setMode('delivery')">Delivery</button>
-        <button class="mode-tile" data-mode="takeaway" onclick="setMode('takeaway')">Take Away</button>
-        <button class="mode-tile" data-mode="dine_in" onclick="setMode('dine_in')">Dine In</button>
+      <div class="modes">
+        <button class="mode-btn active" data-mode="delivery" onclick="setMode('delivery')">Delivery</button>
+        <button class="mode-btn" data-mode="takeaway" onclick="setMode('takeaway')">Take Away</button>
+        <button class="mode-btn" data-mode="dine_in" onclick="setMode('dine_in')">Dine In</button>
       </div>
 
-      <div class="controls-row">
-        <input id="q" class="search-inp" placeholder="Search menu..." />
+      <div class="search-row">
+        <input id="q" class="search-inp" placeholder="Search combos, burgers, shakes..." />
         <button id="jain-btn" class="jain-btn" onclick="toggleJain()">Jain</button>
       </div>
 
-      <div class="dark-panel">
-        <div class="dark-head">
-          <h2 id="cat-heading">Combos</h2>
-          <span class="sticker sticker-orange" id="item-count">0 items</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="cat-h">Combos</h2>
+          <span class="sticker st-o" id="cnt-tag">0 items</span>
         </div>
-        <div class="cat-pills" id="cat-pills"></div>
-        <div id="menu-rows"></div>
+        <div class="cats" id="cats"></div>
+        <div id="rows"></div>
       </div>
     </section>
 
     <section id="screen-detail" class="screen">
-      <div class="sub-head">
-        <button class="back-btn" onclick="switchScreen('home')">←</button>
-        <strong id="det-name">Item</strong>
-      </div>
-      <div class="paper-card">
+      <div class="sub-head"><button class="back" onclick="switchScreen('home')">←</button><strong id="det-name">Item</strong></div>
+      <div class="card">
         <div id="det-desc" style="font-size:12.5px;color:var(--muted);margin-bottom:10px;"></div>
         <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Variant</div>
         <div id="det-vars"></div>
         <div style="font-size:12px;font-weight:800;margin:10px 0 6px;">Add-Ons</div>
         <div id="det-addons"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0;">
-          <strong>Qty</strong>
+          <strong>Quantity</strong>
           <div>
-            <button class="back-btn" onclick="chgQty(-1)">−</button>
+            <button class="back" onclick="chgQty(-1)">−</button>
             <span id="det-qty" style="margin:0 10px;font-weight:800;">1</span>
-            <button class="back-btn" onclick="chgQty(1)">+</button>
+            <button class="back" onclick="chgQty(1)">+</button>
           </div>
         </div>
-        <button class="cta-btn" onclick="addCart()">Add to Pouch • <span id="det-total">₹0</span></button>
+        <button class="cta" onclick="addCart()">Add to Pouch • <span id="det-total">₹0</span></button>
       </div>
     </section>
 
     <section id="screen-cart" class="screen">
-      <div class="sub-head">
-        <button class="back-btn" onclick="switchScreen('home')">←</button>
-        <strong>Checkout (<span id="cart-mode">DELIVERY</span>)</strong>
-      </div>
+      <div class="sub-head"><button class="back" onclick="switchScreen('home')">←</button><strong>Checkout (<span id="cart-mode">DELIVERY</span>)</strong></div>
       <div id="cart-body"></div>
     </section>
 
     <section id="screen-track" class="screen">
-      <div class="sub-head">
-        <button class="back-btn" onclick="switchScreen('home')">←</button>
-        <strong>Live Tracking</strong>
-      </div>
-      <div class="paper-card">
+      <div class="sub-head"><button class="back" onclick="switchScreen('home')">←</button><strong>Live Radar</strong></div>
+      <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong id="trk-no">No active order</strong>
-          <span class="sticker sticker-yellow" id="trk-status">IDLE</span>
+          <span class="sticker st-y" id="trk-status">IDLE</span>
         </div>
         <div id="trk-items" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
+        <div class="steps" id="trk-steps">
+          <div class="step" data-s="waiting_confirmation"><div class="step-dot">1</div>Placed</div>
+          <div class="step" data-s="preparing"><div class="step-dot">2</div>Kitchen</div>
+          <div class="step" data-s="out_for_delivery"><div class="step-dot">3</div>Rider GPS</div>
+          <div class="step" data-s="completed"><div class="step-dot">4</div>Done</div>
+        </div>
         <div id="live-map"></div>
       </div>
     </section>
 
     <nav class="dock">
       <button class="active" data-s="home" onclick="switchScreen('home')">Menu</button>
-      <button data-s="cart" onclick="switchScreen('cart')">Cart (<span id="dock-cnt">0</span>)</button>
-      <button data-s="track" onclick="switchScreen('track')">Track</button>
+      <button id="dock-cart" data-s="cart" onclick="switchScreen('cart')">Pouch (<span id="dock-cnt">0</span>)</button>
+      <button data-s="track" onclick="switchScreen('track')">Radar</button>
     </nav>
     <div class="toast" id="toast"></div>
   </div>
@@ -336,7 +367,7 @@
     let map = null, riderPin = null;
 
     function init() {
-      renderCats(); renderMenu(); updateBalance();
+      renderCats(); renderMenu(); updateBalance(false);
       document.getElementById("q").addEventListener("input", renderMenu);
       const savedId = localStorage.getItem("chatpata_active_order_id");
       if (savedId && sb) subOrder(savedId);
@@ -344,7 +375,7 @@
 
     function setMode(m) {
       mode = m;
-      document.querySelectorAll(".mode-tile").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
       document.getElementById("cart-mode").textContent = m.replace("_", " ").toUpperCase();
     }
 
@@ -355,25 +386,25 @@
     }
 
     function renderCats() {
-      document.getElementById("cat-pills").innerHTML = CATS.map(c =>
-        `<button class="cat-pill ${c === cat ? "active" : ""}" onclick="cat='${c}';document.getElementById('cat-heading').textContent=cat;renderCats();renderMenu();">${c}</button>`
+      document.getElementById("cats").innerHTML = CATS.map(c =>
+        `<button class="cat ${c === cat ? "active" : ""}" onclick="cat='${c}';document.getElementById('cat-h').textContent=cat;renderCats();renderMenu();">${c}</button>`
       ).join("");
     }
 
     function renderMenu() {
       const q = document.getElementById("q").value.trim().toLowerCase();
       const list = MENU.filter(i => (!q && i.cat === cat || q && (i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q))) && (!jainOnly || i.jain));
-      document.getElementById("item-count").textContent = `${list.length} items`;
-      document.getElementById("menu-rows").innerHTML = list.map((i, idx) => `
-        <div class="menu-row" onclick="openDet('${i.id}')">
+      document.getElementById("cnt-tag").textContent = `${list.length} items`;
+      document.getElementById("rows").innerHTML = list.map((i, idx) => `
+        <div class="row" onclick="openDet('${i.id}')">
           <div style="display:flex;align-items:center;gap:10px;">
-            <div class="dot-badge" style="background:${COLORS[idx % COLORS.length]}">${i.name[0]}</div>
+            <div class="avatar" style="background:${COLORS[idx % COLORS.length]}">${i.name[0]}</div>
             <div>
-              <div class="row-title">${i.name} ${i.jain ? "· JAIN" : ""}</div>
-              <div class="row-sub">${i.desc}</div>
+              <div class="row-t">${i.name} ${i.jain ? "· JAIN" : ""}</div>
+              <div class="row-s">${i.desc}</div>
             </div>
           </div>
-          <div class="row-price">₹${i.vars[0][1]}${i.vars.length > 1 ? "+" : ""}</div>
+          <div class="row-p">₹${i.vars[0][1]}${i.vars.length > 1 ? "+" : ""}</div>
         </div>
       `).join("") || `<div style="padding:18px;text-align:center;color:#9CA3AF;font-size:12.5px;">No items match.</div>`;
     }
@@ -387,7 +418,7 @@
 
     function renderDet() {
       document.getElementById("det-vars").innerHTML = cur.vars.map((v, i) =>
-        `<button class="var-btn ${i === vIdx ? "active" : ""}" onclick="vIdx=${i};renderDet();">${v[0]} — ₹${v[1]}</button>`
+        `<button class="var ${i === vIdx ? "active" : ""}" onclick="vIdx=${i};renderDet();">${v[0]} — ₹${v[1]}</button>`
       ).join("");
       document.getElementById("det-addons").innerHTML = ADDONS.map(a =>
         `<label style="display:flex;justify-content:space-between;padding:6px 0;font-size:12.5px;">
@@ -402,22 +433,38 @@
 
     function chgQty(d) { qty = Math.max(1, qty + d); renderDet(); }
 
+    function flyPill(label) {
+      const el = document.createElement("div");
+      el.className = "fly-pill";
+      el.textContent = label;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 650);
+    }
+
     function addCart() {
       const v = cur.vars[vIdx];
       const ex = [...addSet].map(id => ADDONS.find(a => a.id === id));
       const unit = v[1] + ex.reduce((s, a) => s + a.price, 0);
       cart.push({ name: cur.name, variant: v[0], addons: ex.map(a => a.name), price: unit, qty, ready: false });
-      updateBalance(); toast(`Added ${cur.name}`); switchScreen("home");
+      flyPill(`+${qty} ${cur.name}`);
+      updateBalance(true);
+      toast(`Added ${cur.name}`);
+      switchScreen("home");
     }
 
-    function updateBalance() {
+    function updateBalance(animate = true) {
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const cnt = cart.reduce((s, i) => s + i.qty, 0);
       document.getElementById("bal-total").textContent = `₹${sub}`;
       document.getElementById("dock-cnt").textContent = cnt;
-      const pct = Math.min(100, Math.round((sub / 300) * 100));
-      document.getElementById("ship-meter").style.width = pct + "%";
-      document.getElementById("free-ship-tag").textContent = sub >= 300 ? "Free Delivery Unlocked!" : `₹${Math.max(0, 300 - sub)} away from Free`;
+      document.getElementById("meter").style.width = Math.min(100, Math.round((sub / 300) * 100)) + "%";
+      document.getElementById("free-tag").textContent = sub >= 300 ? "Free Delivery Unlocked!" : `₹${Math.max(0, 300 - sub)} away from Free`;
+      if (animate) {
+        const dockCart = document.getElementById("dock-cart");
+        dockCart.classList.remove("pop");
+        void dockCart.offsetWidth;
+        dockCart.classList.add("pop");
+      }
     }
 
     function getGPS() {
@@ -431,23 +478,23 @@
 
     function renderCart() {
       const wrap = document.getElementById("cart-body");
-      if (!cart.length) return wrap.innerHTML = `<div class="paper-card" style="text-align:center;color:var(--muted);">Your pouch is empty.</div>`;
+      if (!cart.length) return wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Your pouch is empty.</div>`;
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const fee = (mode === "delivery" && sub < 300) ? 20 : 0;
       const tot = sub + fee;
       wrap.innerHTML = `
-        <div class="paper-card">${cart.map((i, idx) => `<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;">
+        <div class="card">${cart.map((i, idx) => `<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;">
           <span>${i.qty}× ${i.name} (${i.variant})</span>
           <strong>₹${i.price * i.qty} <button onclick="cart.splice(${idx},1);updateBalance();renderCart();" style="border:none;background:none;color:var(--orange);font-weight:800;">✕</button></strong>
         </div>`).join("")}</div>
-        <div class="paper-card">
+        <div class="card">
           <input id="cname" class="inp" placeholder="Your Name *" />
           <input id="cphone" class="inp" placeholder="Mobile / WhatsApp *" />
           ${mode === "dine_in" ? `<input id="tno" class="inp" placeholder="Table No (e.g. T-02) *" />` : ""}
-          ${mode === "delivery" ? `<button class="var-btn active" style="width:100%;margin-bottom:8px;" onclick="getGPS()">Detect GPS Location</button><input id="addr" class="inp" placeholder="Address / Landmark in Sachin *" />` : ""}
+          ${mode === "delivery" ? `<button class="var active" style="width:100%;margin-bottom:8px;" onclick="getGPS()">Detect GPS Location</button><input id="addr" class="inp" placeholder="Address / Landmark in Sachin *" />` : ""}
           <select id="pay" class="inp"><option value="cash">Cash on Delivery / Counter</option><option value="upi_qr">UPI / QR</option></select>
           <div style="display:flex;justify-content:space-between;font-weight:800;margin:8px 0;"><span>Total (Fee ₹${fee}, +GST)</span><span>₹${tot}</span></div>
-          <button class="cta-btn" onclick="placeOrder(${sub},${fee},${tot})">Place Order — ₹${tot}</button>
+          <button class="cta" onclick="placeOrder(${sub},${fee},${tot})">Place Order — ₹${tot}</button>
         </div>`;
     }
 
@@ -483,6 +530,13 @@
       document.getElementById("trk-no").textContent = "#" + o.order_no;
       document.getElementById("trk-status").textContent = o.status.replaceAll("_", " ");
       document.getElementById("trk-items").textContent = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ");
+      const orderRank = ["waiting_confirmation", "preparing", "out_for_delivery", "completed"];
+      const activeIdx = Math.max(0, orderRank.indexOf(o.status === "ready_to_collect" ? "preparing" : o.status));
+      document.querySelectorAll("#trk-steps .step").forEach((el, idx) => {
+        el.classList.remove("done", "live");
+        if (idx < activeIdx) el.classList.add("done");
+        else if (idx === activeIdx) el.classList.add(o.status === "completed" ? "done" : "live");
+      });
       const el = document.getElementById("live-map");
       if (o.order_mode === "delivery") {
         el.style.display = "block";
